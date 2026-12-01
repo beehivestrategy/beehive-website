@@ -58,6 +58,9 @@ def main() -> int:
                 print(f"  {slug} [{lang}]: NO PAYLOAD (skipped)")
                 continue
             payload = payloads[lang]
+            # dateModified reflects the rebuild (content materially rewritten),
+            # and must never precede the 2026-11-30 publish date.
+            payload["modified"] = item.get("modified", "2026-12-02")
             p = R.DIRS[lang] / f"{slug}.html"
             iso = "2026-11-30"
             # EN diagram lives at the SVG root (audit + site convention);
