@@ -104,19 +104,39 @@ def extract(path: Path, lang: str) -> dict | None:
         main = s[om.end():main_end]
     # body region: <article ... class="...ar-body..." ...> ... </article> (or end)
     am = re.search(r'<article\b[^>]*\bclass="[^"]*\bar-body\b[^"]*"[^>]*>', main)
-    if not am:
-        return {"path": path, "error": "no ar-body article"}
-    body_start = am.end()
-    # Prefer explicit </article>; legacy has none in some files -> use next </div> close of article-layout
-    close = main.find("</article>", body_start)
-    if close >= 0:
-        body_end = close
+    if am:
+        body_start = am.end()
+        # Prefer explicit </article>; legacy has none in some files -> use next </div> close of article-layout
+        close = main.find("</article>", body_start)
+        if close >= 0:
+            body_end = close
+        else:
+            # fallback: end of main (keeps tail CTA/related in body)
+            body_end = len(main)
+        body = main[body_start:body_end]
+        # Need the article's own closing content beyond </article> if present (related/lead-end outside)
+        tail = main[body_end:] if close >= 0 else ""
     else:
-        # fallback: end of main (keeps tail CTA/related in body)
-        body_end = len(main)
-    body = main[body_start:body_end]
-    # Need the article's own closing content beyond </article> if present (related/lead-end outside)
-    tail = main[body_end:] if close >= 0 else ""
+        # Third template (daily generator): <div class="article-content"> ... </div>
+        # with no h1 anywhere. Extract the div's inner HTML by depth counting.
+        i = main.find('class="article-content"')
+        if i < 0:
+            return {"path": path, "error": "no ar-body article and no article-content"}
+        ds = main.rfind("<div", 0, i)
+        depth = 0
+        body_end = -1
+        for mm in re.finditer(r"<(/?)div\b[^>]*>", main[ds:]):
+            depth += -1 if mm.group(1) else 1
+            if depth == 0:
+                body_end = ds + mm.start()
+                break
+        if body_end < 0:
+            return {"path": path, "error": "unclosed article-content div"}
+        # unwrap: take the inner HTML of the article-content div so the body
+        # sits directly inside ar-body (matching the v9 shell), not nested.
+        open_end = main.find(">", ds) + 1
+        body = main[open_end:body_end]
+        tail = main[body_end:]
 
     title_m = re.search(r"<title>(.*?)</title>", s, re.S)
     title = html.unescape(title_m.group(1)).strip() if title_m else path.stem
@@ -124,7 +144,7 @@ def extract(path: Path, lang: str) -> dict | None:
     h1m = re.search(r'<h1\b[^>]*>(.*?)</h1>', main, re.S)
     h1 = html.unescape(re.sub(r"<[^>]+>", "", h1m.group(1))).strip() if h1m else title
 
-    date_m = re.search(r'"datePublished"\s*:\s*"(\d{4}-\d{2}-\d{2})"', s)
+    date_m = re.search(r'"datePublished"\s*:\s*"(\d{4}-\d{2}-\d{2})', s)
     date_raw = date_m.group(1) if date_m else ""
     if lang == "en":
         date_disp = (f"{int(date_raw[8:10])} {MONTHS_EN[int(date_raw[5:7])-1]} {date_raw[:4]}"
