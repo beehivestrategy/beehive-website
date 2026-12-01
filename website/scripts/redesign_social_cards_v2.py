@@ -271,9 +271,13 @@ def main() -> None:
     ap.add_argument("--apply", action="store_true")
     ap.add_argument("--force", action="store_true", help="include cards already migrated to the new stamp")
     ap.add_argument("--all", action="store_true", help="regenerate every article OG card on the site")
+    ap.add_argument("--slug", action="append", help="limit to one or more slugs (repeatable)")
     args = ap.parse_args()
 
     files = all_targets() if args.all else targets(force=args.force)
+    if getattr(args, "slug", None):
+        wanted = set(args.slug)
+        files = [p for p in files if p.stem in wanted]
     if not files:
         print("no articles matched; nothing to do")
         return
