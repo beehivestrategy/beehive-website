@@ -827,10 +827,16 @@ def render_html(lang: str, slug: str, iso: str, payload: dict, svg_path: Path) -
     count_label = f"{words:,} {ui['words_unit']}" if lang == "en" else f"{words:,} {ui['words_unit']}"
 
     org = {"@type": "Organization", "name": "Beehive Strategy", "url": SITE}
+    # dateModified must never precede datePublished (Google flags an article as
+    # modified before it existed). Use the later of the publish date and the
+    # content's last revision, defaulting to the publish date.
+    modified = payload.get("modified") or iso
+    if modified < iso:
+        modified = iso
     schema = {"@context": "https://schema.org", "@graph": [
         {"@type": "Article", "headline": title, "description": desc,
          "mainEntityOfPage": canon, "author": org, "publisher": org, "image": image,
-         "datePublished": iso, "dateModified": "2026-11-23",
+         "datePublished": iso, "dateModified": modified,
          "inLanguage": ui["html_lang"], "wordCount": words},
         {"@type": "BreadcrumbList", "itemListElement": [
             {"@type": "ListItem", "position": 1, "name": "Home", "item": SITE + "/"},
@@ -878,7 +884,7 @@ def render_html(lang: str, slug: str, iso: str, payload: dict, svg_path: Path) -
 <meta name="twitter:image" content="{esc(image)}">
 <meta property="article:author" content="Beehive Strategy">
 <meta property="article:published_time" content="{iso}">
-<meta property="article:modified_time" content="2026-11-23">
+<meta property="article:modified_time" content="{modified}">
 <meta name="keywords" content="{esc(', '.join(payload["keywords"]))}">
 <script type="application/ld+json">{json.dumps(schema, ensure_ascii=False)}</script>
 </head>
