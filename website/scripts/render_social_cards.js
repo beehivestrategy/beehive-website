@@ -12,8 +12,8 @@
  *     - the localised title (from the page's own <title>)
  *     - the section / topic eyebrow
  *     - a one-line summary
- *     - the article's own diagram as the visual, so the card and the page
- *       show the same artwork
+ *     - the shared abstract IBM-blue graphic as the visual (Kenneth 2026-12-01).
+ *       The article's own table is unreadable at social-card size.
  *     - brand mark + domain
  *
  *   Output: assets/blog/social/<locale>/<slug>.jpg  (1200x630)
@@ -180,11 +180,14 @@ function cardSvg(entry, locale, diagramSvg) {
     for (const slug of targets) {
       const e = entries[slug];
       if (onlyMissing && fs.existsSync(path.join(outDir, slug + '.jpg'))) continue;
-      // prefer the locale's own diagram; fall back to EN
+      // Prefer the shared abstract graphic; article diagrams are unreadable
+      // at social-card size. Fall back to locale then EN diagram if absent.
       let diagram = null;
+      const rootSvg = path.join(SVG_DIR, slug + '.svg');
       const locSvg = path.join(SVG_DIR, locale, slug + '.svg');
       const enSvg = path.join(SVG_DIR, 'en', slug + '.svg');
-      const src = fs.existsSync(locSvg) ? locSvg : (fs.existsSync(enSvg) ? enSvg : null);
+      const src = fs.existsSync(rootSvg) ? rootSvg
+        : (fs.existsSync(locSvg) ? locSvg : (fs.existsSync(enSvg) ? enSvg : null));
       if (src) diagram = fs.readFileSync(src, 'utf8');
 
       const svg = cardSvg(e, locale, diagram);
