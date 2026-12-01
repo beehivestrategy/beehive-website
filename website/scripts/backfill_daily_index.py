@@ -52,7 +52,8 @@ LANGS = {
 }
 CARDS = ROOT / "assets/blog/cards"
 ASSET_V = "20261123.01"
-CUTOFF = "2026-11-23"  # first day the daily generator's cards went missing
+CUTOFF = "2025-01-01"  # backfill the full archive; dedup by href keeps it idempotent
+                       # (was 2026-11-23, which left 19 older articles out of the index)
 MONTHS_EN = ["January", "February", "March", "April", "May", "June",
              "July", "August", "September", "October", "November", "December"]
 
@@ -111,6 +112,48 @@ def card_html(meta: dict, mode: str) -> str:
                 </a>
               </article>
 '''
+
+
+CARD_RE = re.compile(r'[ \t]*<article class="blog-card.*?</article>\n', re.S)
+
+
+def sort_cards_newest_first(index: str) -> str:
+    """Reorder every card inside #blog-grid by data-date descending.
+
+    Stable on ties, so cards sharing a date keep their existing relative
+    order. This makes the archive ALWAYS newest-first regardless of the
+    order cards were inserted in (the old code blindly prepended new cards,
+    which buried newer articles under older backfilled ones on 2026-11-25).
+    """
+    anchor = '<div class="blog-grid" id="blog-grid">\n'
+    start = index.find(anchor)
+    if start < 0:
+        raise SystemExit("grid anchor missing while sorting cards")
+    body_start = start + len(anchor)
+    cards = list(CARD_RE.finditer(index, body_start))
+    if not cards:
+        return index
+    # ensure the matches are contiguous right after the anchor
+    if cards[0].start() != body_start:
+        raise SystemExit("card block is not contiguous after grid anchor; refusing to reorder")
+
+    def date_of(m: re.Match) -> str:
+        d = re.search(r'data-date="([\d-]+)"', m.group(0))
+        return d.group(1) if d else ""
+
+    ordered = sorted(cards, key=date_of, reverse=True)
+    block = "".join(m.group(0) for m in ordered)
+    return index[:body_start] + block + index[cards[-1].end():]
+
+
+def assert_newest_first(index: str) -> None:
+    """Hard guard: fail loudly if any card is newer than the one before it."""
+    dates = re.findall(r'data-date="([\d-]+)"', index)
+    for i in range(1, len(dates)):
+        if dates[i] > dates[i - 1]:
+            raise SystemExit(
+                f"archive order regression: {dates[i-1]} -> {dates[i]} at card {i}"
+            )
 
 
 def rebuild_month_options(index: str, mode: str) -> str:
@@ -172,6 +215,9 @@ def main() -> int:
             raise SystemExit(f"grid anchor missing in {index_path}")
         block = "".join(card_html(m, cfg["mode"]) for m in metas)
         index = index.replace(anchor, anchor + block, 1)
+        # Reorder the whole grid newest-first, then hard-assert the invariant.
+        index = sort_cards_newest_first(index)
+        assert_newest_first(index)
 
         total = len(re.findall(r'<article class="blog-card', index))
         index = re.sub(r'(bl-archive-count"><strong>)\d+(</strong>)',
