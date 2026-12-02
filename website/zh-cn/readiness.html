@@ -2,6 +2,7 @@
 <html lang="zh-CN" dir="ltr">
 <head>
   <meta charset="UTF-8">
+    <script>(function(w,d,s,l,i){w[l]=w[l]||[];w[l].push({'gtm.start':new Date().getTime(),event:'gtm.js'});var f=d.getElementsByTagName(s)[0],j=d.createElement(s),dl=l!='dataLayer'?'&l='+l:'';j.async=true;j.src='https://www.googletagmanager.com/gtm.js?id='+i+dl;f.parentNode.insertBefore(j,f);})(window,document,'script','dataLayer','GTM-MFSTHW7');</script>
   <meta name="viewport" content="width=device-width, initial-scale=1.0, viewport-fit=cover">
   <meta http-equiv="X-UA-Compatible" content="IE=edge">
 
@@ -193,6 +194,7 @@
   </script>
 </head>
 <body>
+<noscript><iframe src="https://www.googletagmanager.com/ns.html?id=GTM-MFSTHW7" height="0" width="0" style="display:none;visibility:hidden"></iframe></noscript>
 <div id="scroll-progress" class="scroll-progress" role="presentation"></div>
 <div id="scroll-progress" class="scroll-progress" role="presentation"></div>
 <div id="scroll-progress" class="scroll-progress" role="presentation"></div>
@@ -712,6 +714,21 @@
      bars+='<div class="rd-bar'+(i===min?' rd-bar-weak':'')+'"><span class="rd-bar-n">'+AX[i].short+'</span><span class="rd-bar-track"><span class="rd-bar-fill" style="width:'+pct+'%"></span></span><span class="rd-bar-v">'+pct+'</span></div>';}
    document.getElementById('rd-bars').innerHTML=bars;
    document.getElementById('rd-rec').innerHTML='<strong>'+AX[min].name+'</strong> &mdash; '+AX[min].rec;
+   /* bh-lead-events: 只推一次，避免用户回退/改答案重复计数 */
+   try {
+     if (!window.__bhAcFired) {
+       window.__bhAcFired = true;
+       window.dataLayer = window.dataLayer || [];
+       window.dataLayer.push({
+         event: 'assessment_complete',
+         assessment: 'ai_readiness',
+         assessment_lang: 'zh-cn',
+         assessment_score: c.overall,
+         assessment_tier: tier.t,
+         assessment_weakest: AX[min].short
+       });
+     }
+   } catch (err) {}
    var res=document.getElementById('rd-result');res.hidden=false;
    resetGate();
    res.scrollIntoView({behavior:'smooth',block:'start'});
@@ -737,7 +754,20 @@
    fetch('/api/readiness',{method:'POST',headers:{'content-type':'application/json'},
      body:JSON.stringify({email:email,answers:c.v,axes:c.s.map(function(x){return Math.round(x*100/4);}),overall:c.overall,weakest:AX[weakest].name,tier:tier.t,labels:AX.map(function(a){return a.name;}),subject:S.subject})})
     .then(function(r){return r.json();})
-    .then(function(d){if(d&&d.ok){msg.hidden=false;msg.className='rd-gate-msg ok';msg.textContent=S.ok;btn.textContent=S.sent;btn.disabled=true;}else{throw new Error((d&&d.error)||'fail');}})
+    .then(function(d){if(d&&d.ok){
+     /* bh-lead-events */
+     try {
+       window.dataLayer = window.dataLayer || [];
+       window.dataLayer.push({
+         event: 'generate_lead',
+         lead_source: 'readiness_email',
+         lead_lang: 'zh-cn',
+         assessment_score: c.overall,
+         assessment_tier: tier.t,
+         assessment_weakest: AX[weakest].short
+       });
+     } catch (err) {}
+     msg.hidden=false;msg.className='rd-gate-msg ok';msg.textContent=S.ok;btn.textContent=S.sent;btn.disabled=true;}else{throw new Error((d&&d.error)||'fail');}})
     .catch(function(){msg.hidden=false;msg.className='rd-gate-msg err';msg.textContent=S.err;btn.disabled=false;btn.textContent=S.btn;});
  });
  render();
