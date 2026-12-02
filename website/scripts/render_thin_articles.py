@@ -59,10 +59,11 @@ def main() -> int:
                 continue
             payload = payloads[lang]
             # dateModified reflects the rebuild (content materially rewritten),
-            # and must never precede the 2026-11-30 publish date.
+            # and must never precede the publish date. The publish date comes
+            # from payload["published"] so each article keeps its own day.
             payload["modified"] = item.get("modified", "2026-12-02")
             p = R.DIRS[lang] / f"{slug}.html"
-            iso = "2026-11-30"
+            iso = item.get("published", "2026-11-30")
             # EN diagram lives at the SVG root (audit + site convention);
             # zh variants live under their language folder.
             svg = (R.SVG_DIR[lang] if lang != "en" else ROOT / "assets/blog/svg") / f"{slug}.svg"
