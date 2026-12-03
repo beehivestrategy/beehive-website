@@ -26,6 +26,7 @@ LANGS = {"en": ROOT / "blog/articles", "zh-cn": ROOT / "zh-cn/blog/articles",
 CARDS = ROOT / "assets/blog/cards"
 W, H = 600, 315
 BLUE, DEEP, INK, MUTED, WASH = "#0F62FE", "#0043CE", "#101828", "#5A6478", "#F4F8FF"
+SLATE = "#4A5568"
 FONTS = ["/System/Library/Fonts/Hiragino Sans GB.ttc",
          "/System/Library/Fonts/STHeiti Medium.ttc",
          "/System/Library/Fonts/Supplemental/Arial Unicode.ttf"]
@@ -119,8 +120,13 @@ def render(meta: dict, out: Path) -> None:
             ax = x + box_w + 1
             d.line([ax, top + box_h / 2, ax + gap - 3, top + box_h / 2], fill=BLUE, width=2)
 
-    d.line([22, H - 30, W - 22, H - 30], fill="#E3EAF9", width=1)
-    d.text((22, H - 24), "beehivestrategy.com", font=f_brand, fill=DEEP)
+    # The article title makes the thumbnail self-contained and guarantees that
+    # two articles sharing a generic five-step skeleton still get distinct art.
+    f_title = font(13, cjk)
+    for i, line in enumerate(wrap(d, meta["title"], f_title, W - 44, 2)):
+        d.text((22, H - 66 + i * 18), line, font=f_title, fill=SLATE)
+    d.line([22, H - 25, W - 22, H - 25], fill="#E3EAF9", width=1)
+    d.text((22, H - 19), "beehivestrategy.com", font=f_brand, fill=DEEP)
     out.parent.mkdir(parents=True, exist_ok=True)
     img.save(out, "JPEG", quality=86, optimize=True)
 
