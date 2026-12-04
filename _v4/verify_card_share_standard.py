@@ -1,0 +1,109 @@
+#!/usr/bin/env python3
+"""Gate: blog index card standard + icon-only share controls.
+
+Kenneth 2026-12-04: every index card must be its own abstract hero art, never
+the article's five-step workflow diagram, and every share action must be an
+icon rather than a text link.
+
+Run standalone or from verify_site.py. Exit 1 on any violation.
+"""
+
+from __future__ import annotations
+
+import hashlib
+import pathlib
+import re
+import sys
+
+WEB = pathlib.Path(__file__).resolve().parents[1] / "website"
+INDEXES = ["blog/index.html", "zh-cn/blog/index.html", "zh-hk/blog/index.html"]
+ARTICLE_DIRS = ["blog/articles", "zh-cn/blog/articles", "zh-hk/blog/articles"]
+CARD_RE = re.compile(r"/assets/blog/cards/([^\"'?]+)\.jpg")
+SHARE_RE = re.compile(r'<div class="ar-share"([^>]*)>([\s\S]*?)</div>')
+TEXT_RE = re.compile(r">\s*(?:Share on (?:LinkedIn|X|WhatsApp|Facebook)|LinkedIn|WhatsApp|Facebook|Copy link)\s*<")
+
+
+def check(web: pathlib.Path = WEB) -> list[str]:
+    problems: list[str] = []
+    slugs: set[str] = set()
+    for rel in INDEXES:
+        path = web / rel
+        if not path.exists():
+            problems.append(f"missing index: {rel}")
+            continue
+        found = set(CARD_RE.findall(path.read_text(encoding="utf-8", errors="ignore")))
+        slugs |= found
+        if len(found) < 1300:
+            problems.append(f"{rel}: only {len(found)} card refs")
+    if not slugs:
+        return problems + ["no card references found"]
+
+    missing = [s for s in slugs if not (web / "assets/blog/cards" / f"{s}.jpg").exists()]
+    if missing:
+        problems.append(f"{len(missing)} card JPGs missing (e.g. {missing[0]})")
+
+    no_art = [s for s in slugs if not (web / "assets/blog/card-art" / f"{s}.svg").exists()]
+    if no_art:
+        problems.append(f"{len(no_art)} card-art SVGs missing (e.g. {no_art[0]})")
+
+    workflow = []
+    for s in list(slugs):
+        p = web / "assets/blog/card-art" / f"{s}.svg"
+        if not p.exists():
+            continue
+        src = p.read_text(encoding="utf-8", errors="ignore")
+        vb = re.search(r'viewBox="([^"]+)"', src)
+        texts = len(re.findall(r"<text", src))
+        if not vb or vb.group(1).strip() != "0 0 800 450" or texts > 1:
+            workflow.append(s)
+    if workflow:
+        problems.append(
+            f"{len(workflow)} cards are not the abstract 800x450 hero art (e.g. {workflow[0]})"
+        )
+
+    hashes = [hashlib.md5((web / "assets/blog/cards" / f"{s}.jpg").read_bytes()).hexdigest()
+              for s in slugs if (web / "assets/blog/cards" / f"{s}.jpg").exists()]
+    if hashes:
+        unique_ratio = len(set(hashes)) / len(hashes)
+        if unique_ratio < 0.999:
+            problems.append(f"card uniqueness {unique_ratio:.3%} below 99.9%")
+
+    blocks = 0
+    bad_text = bad_svg = no_css = 0
+    for base in ARTICLE_DIRS:
+        for p in (web / base).glob("*.html"):
+            s = p.read_text(encoding="utf-8", errors="ignore")
+            for m in SHARE_RE.finditer(s):
+                if "share-linkedin" not in m.group(2):
+                    continue
+                blocks += 1
+                block = m.group(0)
+                if "<svg" not in block:
+                    bad_svg += 1
+                if TEXT_RE.search(block):
+                    bad_text += 1
+                if "article-layout.css" not in s:
+                    no_css += 1
+    if blocks < 4000:
+        problems.append(f"only {blocks} share blocks found")
+    if bad_svg:
+        problems.append(f"{bad_svg} share blocks are not icon-based")
+    if bad_text:
+        problems.append(f"{bad_text} share blocks still contain visible text labels")
+    if no_css:
+        problems.append(f"{no_css} article pages with share blocks lack article-layout.css")
+    return problems
+
+
+def main() -> int:
+    issues = check()
+    if issues:
+        for i in issues:
+            print("❌", i)
+        return 1
+    print("✅ card & share standard PASS")
+    return 0
+
+
+if __name__ == "__main__":
+    sys.exit(main())

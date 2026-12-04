@@ -545,7 +545,7 @@ def slug_sections():
             m = re.search(r"/assets/blog/svg/([^\"]+)\.svg", txt)
             if not m:
                 continue
-            slug = m.group(1)
+            slug = re.sub(r"^(en|zh-cn|zh-hk)/", "", m.group(1))
             sm = re.search(r'"articleSection"\s*:\s*"([^"]+)"', txt)
             slugs.setdefault(slug, sm.group(1) if sm else "")
     idx = INDEX.read_text(encoding="utf-8")
@@ -586,13 +586,18 @@ def main():
         sheet.save(out)
         print("contact sheet:", out)
     else:
-        SVG_DIR.mkdir(parents=True, exist_ok=True)
+        out_dir = SVG_DIR
+        if "--out-dir" in sys.argv:
+            out_dir = Path(sys.argv[sys.argv.index("--out-dir") + 1])
+            if not out_dir.is_absolute():
+                out_dir = WEB / out_dir
+        out_dir.mkdir(parents=True, exist_ok=True)
         for i, (slug, sec) in enumerate(sorted(slugs.items())):
-            (SVG_DIR / (slug + ".svg")).write_text(
+            (out_dir / (slug + ".svg")).write_text(
                 make_svg(slug, sec, pos.get(slug)), encoding="utf-8")
             if (i + 1) % 200 == 0:
                 print("  rendered", i + 1)
-        print("done:", len(slugs), "->", SVG_DIR)
+        print("done:", len(slugs), "->", out_dir)
 
 
 if __name__ == "__main__":

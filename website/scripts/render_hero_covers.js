@@ -15,7 +15,10 @@ const sharp = require('sharp');
 
 const WEB = path.resolve(__dirname, '..');
 const INDEX = path.join(WEB, 'blog', 'index.html');
-const SVG_DIR = path.join(WEB, 'assets', 'blog', 'svg');
+const SVG_DIR = (() => {
+  const i = process.argv.indexOf('--svg-dir');
+  return i >= 0 ? path.resolve(WEB, process.argv[i + 1]) : path.join(WEB, 'assets', 'blog', 'svg');
+})();
 const CARD_DIR = path.join(WEB, 'assets', 'blog', 'cards');
 const W = 600, H = 315;
 
