@@ -68,6 +68,22 @@ def check(web: pathlib.Path = WEB) -> list[str]:
         if unique_ratio < 0.999:
             problems.append(f"card uniqueness {unique_ratio:.3%} below 99.9%")
 
+    no_favicon = unstamped = 0
+    for p in web.rglob("*.html"):
+        rel = p.relative_to(web).as_posix()
+        if rel.startswith(("_previews/", "_chrome/", "node_modules/", "templates/", "workbuddy/", "data/", "scripts/", "_batch_pipeline/")):
+            continue
+        head = p.read_bytes()[:131072].decode("utf-8", errors="ignore")
+        if "/favicon.svg?v=" not in head:
+            no_favicon += 1
+        for m in re.finditer(r'rel="(?:icon|shortcut icon)"[^>]*href="([^"]+)"', head, re.I):
+            if "?v=" not in m.group(1):
+                unstamped += 1
+    if no_favicon:
+        problems.append(f"{no_favicon} pages lack the SVG favicon link")
+    if unstamped:
+        problems.append(f"{unstamped} icon links have no cache stamp")
+
     blocks = 0
     bad_text = bad_svg = no_css = 0
     for base in ARTICLE_DIRS:

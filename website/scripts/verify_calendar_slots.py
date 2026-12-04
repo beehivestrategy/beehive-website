@@ -12,6 +12,7 @@ import json
 import re
 import sys
 from collections import defaultdict
+from datetime import date, timedelta
 from pathlib import Path
 
 ROOT = Path(__file__).resolve().parents[2]
@@ -58,12 +59,21 @@ def main() -> int:
                 continue
             byday[m.group(1)].append((sl.group(1), pl.group(1)))
 
-        for dt, items in sorted(byday.items()):
+        # Check every day from the start of the 2026 cadence through today,
+        # not only days that happen to have files. The old version gave a
+        # false green when the daily generator skipped one or more days.
+        day = date(2026, 1, 1)
+        today = date.today()
+        while day <= today:
+            key = day.isoformat()
+            items = byday.get(key, [])
             if len(items) != 3:
-                fails.append(f"{lang}: {dt} has {len(items)} posts (expected exactly 3)")
-            slots = {s for s, _ in items}
-            if slots != expected:
-                fails.append(f"{lang}: {dt} missing slots {sorted(expected - slots)}")
+                fails.append(f"{lang}: {key} has {len(items)} posts (expected exactly 3)")
+            else:
+                slots = {s for s, _ in items}
+                if slots != expected:
+                    fails.append(f"{lang}: {key} missing slots {sorted(expected - slots)}")
+            day += timedelta(days=1)
 
         index = INDEXES[lang].read_text(encoding="utf-8", errors="ignore")
         cards = re.findall(r'<article class="blog-card.*?</article>', index, re.S)
