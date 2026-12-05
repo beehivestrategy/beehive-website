@@ -68,6 +68,16 @@ def check(web: pathlib.Path = WEB) -> list[str]:
         if unique_ratio < 0.999:
             problems.append(f"card uniqueness {unique_ratio:.3%} below 99.9%")
 
+    missing_figures = 0
+    for base in ARTICLE_DIRS:
+        for p in (web / base).glob("*.html"):
+            s = p.read_text(encoding="utf-8", errors="ignore")
+            for lang, slug in re.findall(r"/assets/blog/svg/(en|zh-cn|zh-hk)/([a-z0-9-]+)\.svg", s):
+                if not (web / "assets/blog/svg" / lang / f"{slug}.svg").exists():
+                    missing_figures += 1
+    if missing_figures:
+        problems.append(f"{missing_figures} article diagram images are missing")
+
     no_favicon = unstamped = 0
     for p in web.rglob("*.html"):
         rel = p.relative_to(web).as_posix()

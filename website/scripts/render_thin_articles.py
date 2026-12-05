@@ -66,7 +66,7 @@ def main() -> int:
             iso = item.get("published", "2026-11-30")
             # EN diagram lives at the SVG root (audit + site convention);
             # zh variants live under their language folder.
-            svg = (R.SVG_DIR[lang] if lang != "en" else ROOT / "assets/blog/svg") / f"{slug}.svg"
+            svg = R.SVG_DIR[lang] / f"{slug}.svg"
             if args.apply:
                 BACKUP.mkdir(parents=True, exist_ok=True)
                 if p.exists():
@@ -75,6 +75,8 @@ def main() -> int:
                     if not bak.exists():
                         shutil.copy2(p, bak)
                 R.render_svg_diagram(payload, lang, svg)
+                if lang == "en":
+                    R.render_svg_diagram(payload, lang, ROOT / "assets/blog/svg" / f"{slug}.svg")
                 html_out = R.render_html(lang, slug, iso, payload, svg)
                 # inject slot/pillar meta the audit requires
                 slot = item.get("slot", "S3")
