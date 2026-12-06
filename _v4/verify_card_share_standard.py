@@ -92,6 +92,22 @@ def check(web: pathlib.Path = WEB) -> list[str]:
     if serif_svgs:
         problems.append(f"{serif_svgs} diagram SVGs have no font-family")
 
+    sys.path.insert(0, str(web / "scripts"))
+    import rebuild_v9  # noqa: E402
+
+    expected_stamp = rebuild_v9.ASSET_V
+    stale_stamps = 0
+    for p in web.rglob("*.html"):
+        rel = p.relative_to(web).as_posix()
+        if rel.startswith(("_previews/", "_chrome/", "node_modules/", "templates/", "workbuddy/", "data/", "scripts/", "_batch_pipeline/")):
+            continue
+        s = p.read_bytes()[:131072].decode("utf-8", errors="ignore")
+        for url_stamp in re.findall(r"/assets/blog/(?:cards|svg|social)/[^\"?]+\?v=([\w.]+)", s):
+            if url_stamp != expected_stamp:
+                stale_stamps += 1
+    if stale_stamps:
+        problems.append(f"{stale_stamps} blog image URLs use a stale stamp (want {expected_stamp})")
+
     no_favicon = unstamped = 0
     for p in web.rglob("*.html"):
         rel = p.relative_to(web).as_posix()
