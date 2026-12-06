@@ -1,5 +1,8 @@
 #!/usr/bin/env python3
 """
+DISABLED 2026-12-06: article generation is owned by WorkBuddy automation.
+Do not run this legacy script; it is retained only for historical reference.
+
 Daily Article Generator for Beehive Strategy Blog
 
 Uses OpenRouter API (free models) to generate SEO-optimised blog articles
@@ -643,6 +646,7 @@ def update_feed(article, date_str):
 
 
 def main():
+    raise SystemExit("DISABLED: use WorkBuddy automation and generate_daily_batch_v9.py instead")
     parser = argparse.ArgumentParser(description="Generate daily SEO article for Beehive Strategy blog")
     parser.add_argument("--dry-run", action="store_true", help="Generate without calling API or writing files")
     parser.add_argument("--topic", help="Specific topic to write about (default: rotated from list)")
