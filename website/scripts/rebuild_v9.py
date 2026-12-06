@@ -548,7 +548,8 @@ def render_svg_diagram(payload: dict, lang: str, path: Path) -> None:
             parts.append(f'<path d="M{ax:.0f} 120 L{ax+14:.0f} 120" stroke="#0F62FE" stroke-width="2"/>'
                          f'<path d="M{ax+10:.0f} 115 L{ax+16:.0f} 120 L{ax+10:.0f} 125" fill="none" stroke="#0F62FE" stroke-width="2"/>')
     svg = (f'<svg xmlns="http://www.w3.org/2000/svg" viewBox="0 0 {width} {height}" '
-           f'role="img" aria-label="{esc(payload["flow"]["title"])}">'
+           f'role="img" aria-label="{esc(payload["flow"]["title"])}" '
+           f'font-family="Inter, -apple-system, BlinkMacSystemFont, &#39;Segoe UI&#39;, Roboto, Arial, sans-serif">'
            f'<rect width="{width}" height="{height}" fill="#FFFFFF"/>'
            f'<text x="20" y="32" font-size="16" font-weight="700" fill="#101828">{esc(payload["flow"]["title"][:70])}</text>'
            + "".join(parts) + '</svg>')
@@ -835,6 +836,7 @@ def render_html(lang: str, slug: str, iso: str, payload: dict, svg_path: Path) -
         modified = iso
     schema = {"@context": "https://schema.org", "@graph": [
         {"@type": "Article", "headline": title, "description": desc,
+         "articleSection": payload["category"],
          "mainEntityOfPage": canon, "author": org, "publisher": org, "image": image,
          "datePublished": iso, "dateModified": modified,
          "inLanguage": ui["html_lang"], "wordCount": words},
@@ -884,6 +886,7 @@ def render_html(lang: str, slug: str, iso: str, payload: dict, svg_path: Path) -
 <meta name="twitter:image" content="{esc(image)}">
 <meta property="article:author" content="Beehive Strategy">
 <meta property="article:published_time" content="{iso}">
+<meta property="article:section" content="{esc(payload["category"])}">
 <meta property="article:modified_time" content="{modified}">
 <meta name="keywords" content="{esc(', '.join(payload["keywords"]))}">
 <script type="application/ld+json">{json.dumps(schema, ensure_ascii=False)}</script>

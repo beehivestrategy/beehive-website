@@ -69,14 +69,28 @@ def check(web: pathlib.Path = WEB) -> list[str]:
             problems.append(f"card uniqueness {unique_ratio:.3%} below 99.9%")
 
     missing_figures = 0
+    missing_section = 0
     for base in ARTICLE_DIRS:
         for p in (web / base).glob("*.html"):
             s = p.read_text(encoding="utf-8", errors="ignore")
+            if "article:section" not in s or '"articleSection"' not in s:
+                missing_section += 1
             for lang, slug in re.findall(r"/assets/blog/svg/(en|zh-cn|zh-hk)/([a-z0-9-]+)\.svg", s):
                 if not (web / "assets/blog/svg" / lang / f"{slug}.svg").exists():
                     missing_figures += 1
     if missing_figures:
         problems.append(f"{missing_figures} article diagram images are missing")
+    if missing_section:
+        problems.append(f"{missing_section} article pages lack article:section metadata")
+
+    serif_svgs = 0
+    for svg in (web / "assets/blog/svg").rglob("*.svg"):
+        head = svg.read_bytes()[:4096].decode("utf-8", errors="ignore")
+        m = re.search(r"<svg\b[^>]*>", head)
+        if not m or "font-family=" not in m.group(0):
+            serif_svgs += 1
+    if serif_svgs:
+        problems.append(f"{serif_svgs} diagram SVGs have no font-family")
 
     no_favicon = unstamped = 0
     for p in web.rglob("*.html"):
