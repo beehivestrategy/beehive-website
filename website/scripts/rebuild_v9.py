@@ -524,6 +524,27 @@ def payload_to_hk(payload: dict, converter) -> dict:
 
 
 # ---------------------------------------------------------------- render
+def _svg_lines(text: str, width: int = 16, max_lines: int = 3) -> list[str]:
+    """Wrap a step name so five boxes never overflow their 172px columns."""
+    words = (text or "").split()
+    lines: list[str] = []
+    current = ""
+    for word in words:
+        candidate = f"{current} {word}".strip()
+        if len(candidate) <= width:
+            current = candidate
+        else:
+            if current:
+                lines.append(current)
+            current = word
+    if current:
+        lines.append(current)
+    if len(lines) > max_lines:
+        lines = lines[:max_lines]
+        lines[-1] = lines[-1][: width - 2].rstrip() + ".."
+    return lines or [""]
+
+
 def render_svg_diagram(payload: dict, lang: str, path: Path) -> None:
     steps = payload["flow"]["steps"][:5]
     if len(steps) < 3:
@@ -534,14 +555,18 @@ def render_svg_diagram(payload: dict, lang: str, path: Path) -> None:
     parts = []
     for i, st in enumerate(steps[:n]):
         x = 20 + i * (box_w + 22)
-        name = (st.get("name") or "")[:26]
+        lines = _svg_lines(st.get("name") or "")
+        line_svg = "".join(
+            f'<tspan x="{x + box_w/2:.0f}" dy="{0 if j == 0 else 16}">{esc(line)}</tspan>'
+            for j, line in enumerate(lines)
+        )
         parts.append(
             f'<rect x="{x:.0f}" y="60" width="{box_w:.0f}" height="120" rx="10" '
             f'fill="#F4F8FF" stroke="#0F62FE" stroke-opacity=".35"/>'
-            f'<text x="{x + box_w/2:.0f}" y="92" text-anchor="middle" font-size="13" '
+            f'<text x="{x + box_w/2:.0f}" y="84" text-anchor="middle" font-size="12" '
             f'font-weight="700" fill="#0F62FE">{i+1:02d}</text>'
-            f'<text x="{x + box_w/2:.0f}" y="122" text-anchor="middle" font-size="15" '
-            f'fill="#101828">{esc(name)}</text>'
+            f'<text x="{x + box_w/2:.0f}" y="108" text-anchor="middle" font-size="12.5" '
+            f'fill="#101828">{line_svg}</text>'
         )
         if i < n - 1:
             ax = x + box_w + 4
