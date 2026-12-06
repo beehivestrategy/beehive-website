@@ -1,0 +1,518 @@
+{
+  "evidence-trails-for-ai-answers-regulated-reporting-20261205": {
+    "published": "2026-12-05",
+    "modified": "2026-12-05",
+    "slot": "S2",
+    "pillar": "P07",
+    "payload": {
+      "title": "Evidence Trails for AI Answers in Regulated Reporting",
+      "description": "Make conversational analytics auditable by linking answers to lineage, agreed definitions, versions and approvals. Principles for Hong Kong, China and APAC teams.",
+      "kicker": "Data Governance · Auditable analytics",
+      "answer": "An AI answer becomes auditable when you can reconstruct how it was produced, not merely read the final number. For Hong Kong, China and APAC enterprises in regulated reporting, the practical unit of evidence is the answer record: the question, the semantic definition applied, the source tables and documents consulted, the model and prompt versions, and the approval attached before release. Keep these elements immutable and time stamped. Give reviewers a path from the answer back to source lineage and forward to the decision that used it. When a number changes, compare versions, identify the cause, and record who accepted the change. This is governance design, not legal advice.",
+      "takeaways": [
+        "Treat each AI answer as a record with a question, definition, lineage, model version, approval and named reviewer trail.",
+        "Publish semantic definitions for every regulated metric so answers trace to one agreed calculation, not a prompt interpretation.",
+        "Version prompts, models, data snapshots and approvals together; a number without its context is not reproducible for review.",
+        "When a number changes, separate source correction, definition drift and model behaviour in a documented and recorded review path."
+      ],
+      "sections": [
+        {
+          "h2": "What makes an AI answer auditable in regulated reporting?",
+          "paragraphs": [
+            "An auditable answer is not simply correct at the moment it is displayed. It is reconstructable later by someone who did not ask the original question. That requires a durable record of the question wording, the semantic definition applied, the data sources consulted, the model version used and the approval that released it. In regulated reporting, the record matters as much as the figure because review often happens weeks after the decision. Without that context, a later challenge cannot be answered with confidence.",
+            "Conversational interfaces make this harder than a static report. A user can rephrase a question, filter a result and export a number without leaving a trace in the reporting system. The fix is to treat each exchange as an evidence event. Capture the natural language input, the interpreted metric, the time of the query and the identity of the requester in a structured log that can be searched later. Retention rules should match the reporting cycle and the evidence needed for review.",
+            "The record should be immutable once written. Append corrections rather than editing history, because an auditor needs to see what was known at the time. Keep the final answer separate from the evidence bundle: the answer can be short, while the bundle holds definitions, lineage and sign off. This separation lets busy reviewers read the conclusion first and still reach the underlying support in one step. Use access controls so only authorised reviewers can alter the supporting bundle.",
+            "Principles are enough to start. You do not need a new platform to gain control; you need agreement on what constitutes a complete answer record and who can certify it. Teams in Hong Kong, China and across APAC often operate across several entities and data residency arrangements, so the record should name where evidence lives and who can access it. This is governance design, not legal advice. Document those access rules alongside the record so reviewers know the boundary from the start."
+          ],
+          "bullets": [
+            "A complete answer record links the question, metric definition, data sources, model version, output and approval.",
+            "Reviewers should be able to replay the answer from the record without asking the original analyst."
+          ],
+          "steps": [],
+          "table": null
+        },
+        {
+          "h2": "How do source lineage and semantic definitions connect?",
+          "paragraphs": [
+            "Lineage answers where a number came from. Semantic definitions answer what the number means. Regulated reporting needs both, because a value can be technically correct and still be the wrong metric. Start with a metric register that gives each regulated term one owner, one calculation and one approved description. When an AI assistant resolves a question to a metric, it should cite that register entry. The citation should be visible in the answer, not buried in an engineering log.",
+            "Source lineage then traces the inputs behind the metric. Record the tables, documents and extracts used, the refresh timestamp and any transformations applied. If a figure is assembled from several systems, show the join keys and the exclusion rules. This lets a reviewer follow a path from the displayed answer back to the system of record without relying on the analyst memory. Include the data owner so a reviewer knows who can explain an unexpected input.",
+            "Definitions must also travel with the answer. A metric called revenue may mean booked, billed or collected, and each version changes the reported result. Store the definition version alongside the query so the answer can be interpreted correctly months later. Where teams operate in multiple jurisdictions, note which entity and reporting basis the definition serves. Record the effective date as well as the version number.",
+            "Make lineage readable by people as well as machines. A graph is useful for engineers, but reviewers often need a short narrative: which source, which rule, which owner. Provide both views from the same metadata. The goal is not maximum detail; it is enough evidence to explain the number to a colleague who was not in the room. This also reduces the chance that two teams quote the same figure with different meanings."
+          ],
+          "bullets": [
+            "Map every regulated metric to one definition owner, one calculation and one approved description.",
+            "Show the source, refresh time, transformation and exclusion rules behind each displayed figure."
+          ],
+          "steps": [],
+          "table": null
+        },
+        {
+          "h2": "Why do versioning and approval records matter?",
+          "paragraphs": [
+            "An answer generated today may not be reproducible tomorrow if prompts, models or data have changed. Versioning captures the state of the system at the time of the answer. Keep identifiers for the prompt template, model release, retrieval configuration and data snapshot. These identifiers let a reviewer rebuild the conditions of the original response and test whether a later change caused a different number. Store these identifiers with the answer rather than in a separate engineer notebook.",
+            "Approval records add accountability. They show who accepted the definition, who reviewed the evidence bundle and who released the figure into a report. Approvals should be tied to a specific version, not to a document title that can be overwritten. When the underlying data changes, the earlier approval remains valid for the earlier version and a new approval is required for the new state. Keep the approval text short but explicit about the evidence considered.",
+            "This is particularly useful in cross border teams. A regional reviewer may rely on a definition approved centrally, while local systems hold the source data. A versioned approval record makes that relationship explicit. It also reduces disputes about whether a number was signed off before or after a restatement, because the sequence is visible in the evidence trail. That clarity helps when a regional figure is consolidated into a group report.",
+            "Avoid treating the model as the approver. The assistant can assemble evidence and draft an explanation, but accountability stays with named roles. Record the decision as a short statement: what was reviewed, which version was considered and what was accepted. Keep it with the answer, so a later reader sees both the calculation and the human judgement attached to it. If the decision is disputed, the record shows the basis available at that moment."
+          ],
+          "bullets": [
+            "Bind approvals to exact versions of definitions, data snapshots and prompt configurations.",
+            "Keep named reviewers visible; the assistant prepares evidence but does not own the decision."
+          ],
+          "steps": [],
+          "table": null
+        },
+        {
+          "h2": "What happens when a reported number changes?",
+          "paragraphs": [
+            "A change in a reported number is not automatically an error. It may reflect a corrected source, a revised definition, a new model release or a different query interpretation. The auditable response is to classify the cause before changing the record. Create a change note that states the old value, the new value, the reason and the evidence that supports the difference. Assign an owner for the note so classification does not depend on memory.",
+            "Separate three common causes. Source correction means the underlying data was wrong and has been fixed. Definition drift means the metric meaning changed, often through a new rule or a different entity scope. Model behaviour means the same question resolved differently after a prompt or model update. Each cause needs a different reviewer and a different follow up action. Record who made the call and when, because the reviewer differs by cause.",
+            "Do not overwrite the earlier answer. Preserve it as a prior version and link the new answer to it. Reviewers can then see the sequence, compare the evidence bundles and understand why the figure moved. This is more useful than a single current value, because regulated reporting often asks what was known and approved at a specific reporting date. Keep both versions searchable under the same question identifier.",
+            "Set a review threshold that fits the reporting process. Small changes may be logged and sampled; material changes should trigger a named reviewer before republication. The threshold should be agreed in advance and applied consistently. The aim is a predictable path from detection to decision, not a rule that every difference halts the reporting cycle. Publish the threshold with the metric definition so everyone applies the same test."
+          ],
+          "bullets": [
+            "Classify each change as source correction, definition drift or model behaviour before republishing.",
+            "Link the revised answer to the prior version so reviewers can compare evidence side by side."
+          ],
+          "steps": [],
+          "table": null
+        },
+        {
+          "h2": "How should Hong Kong, China and APAC teams stage the review path?",
+          "paragraphs": [
+            "Start with one reporting domain where definitions are stable and the cost of error is clear. Map the questions people ask most often, the metrics behind them and the systems that supply the data. Build a minimal answer record for that domain and test whether a reviewer can reconstruct a figure without help. Expand only after the record proves useful. Record the scope boundary clearly so later expansion does not blur the first evidence set.",
+            "Next, assign ownership across the evidence chain. Data owners maintain lineage, definition owners maintain meaning, model owners maintain prompt and release versions, and reporting owners maintain approvals. In regional teams these roles may sit in different entities, so record escalation contacts. Clear ownership prevents an evidence trail from becoming a collection of artefacts nobody maintains. Name a backup for each role to avoid a single point of failure during reporting close.",
+            "Then make review routine rather than exceptional. Hold a short periodic session to sample answer records, check that definitions still match policy and confirm that change notes are complete. Use the findings to improve templates, not to blame individuals. A learning review encourages analysts to surface uncertainty early, which is when it is cheapest to correct. Track repeated issues by cause, then adjust the template or the source mapping.",
+            "Finally, keep the principles visible to users. Tell them what an evidence trail contains, how to request a review and what to do when a number changes. Simple guidance builds trust more effectively than a hidden control. The result is conversational analytics that people can question, replay and defend within the reporting process, without turning every answer into a committee decision. Make the route to request a replay as simple as the route to ask a question."
+          ],
+          "bullets": [
+            "Begin with one stable reporting domain and prove that a reviewer can replay a figure.",
+            "Review sampled answer records on a schedule and improve templates from what the samples reveal."
+          ],
+          "steps": [],
+          "table": null
+        }
+      ],
+      "flow": {
+        "title": "Review path from question to accepted answer",
+        "steps": [
+          {
+            "name": "Capture the question",
+            "text": "Save the original wording, requester, time and resolved metric as a searchable entry."
+          },
+          {
+            "name": "Lock the definition",
+            "text": "Cite the metric register entry and confirm entity scope and reporting basis."
+          },
+          {
+            "name": "Join the lineage",
+            "text": "Connect sources, refresh times, transformation rules and exclusions that formed the figure."
+          },
+          {
+            "name": "Record approval",
+            "text": "Let a named reviewer decide from the evidence bundle and bind approval to the version."
+          },
+          {
+            "name": "Replay the record",
+            "text": "Keep answer and evidence linked so a later reviewer can reconstruct the same judgement."
+          }
+        ]
+      },
+      "bar": {
+        "title": "Illustrative split of review effort by control area",
+        "unit": "%",
+        "rows": [
+          {
+            "label": "Source lineage checks",
+            "value": 32
+          },
+          {
+            "label": "Definition alignment",
+            "value": 27
+          },
+          {
+            "label": "Version confirmation",
+            "value": 24
+          },
+          {
+            "label": "Approval evidence",
+            "value": 17
+          }
+        ]
+      },
+      "matrix": {
+        "title": "Illustrative control selection matrix",
+        "head": [
+          "Control point",
+          "Evidence captured",
+          "Review trigger"
+        ],
+        "rows": [
+          [
+            "Metric definition",
+            "Definition version, owner and calculation note",
+            "Scope or basis change"
+          ],
+          [
+            "Data lineage",
+            "Source, refresh time and transformation rules",
+            "Source restatement"
+          ],
+          [
+            "Model version",
+            "Prompt, model and retrieval configuration",
+            "Model upgrade or anomaly"
+          ],
+          [
+            "Approval record",
+            "Reviewer, decision and approval time",
+            "Release or number change"
+          ]
+        ]
+      },
+      "donut": {
+        "title": "Illustrative composition of an evidence bundle",
+        "slices": [
+          {
+            "label": "Definitions and scope",
+            "value": 30
+          },
+          {
+            "label": "Sources and lineage",
+            "value": 30
+          },
+          {
+            "label": "Versions and configuration",
+            "value": 22
+          },
+          {
+            "label": "Approvals and review",
+            "value": 18
+          }
+        ]
+      },
+      "trend": {
+        "title": "Illustrative growth in answer review coverage",
+        "labels": [
+          "2023",
+          "2024",
+          "2025",
+          "2026"
+        ],
+        "values": [
+          30,
+          45,
+          62,
+          78
+        ]
+      },
+      "roadmap": {
+        "title": "Staged rollout of the evidence trail",
+        "phases": [
+          {
+            "period": "Days 1-30",
+            "title": "Choose a domain",
+            "desc": "Pick a stable reporting domain, map frequent questions and build a minimal answer record."
+          },
+          {
+            "period": "Days 31-60",
+            "title": "Connect the evidence",
+            "desc": "Join lineage, definition versions and model versions so reviewers can replay an answer."
+          },
+          {
+            "period": "Days 61-90",
+            "title": "Make review routine",
+            "desc": "Set sampling and change thresholds, then embed findings in templates and role ownership."
+          }
+        ]
+      },
+      "faq": [
+        {
+          "q": "What should an evidence trail contain?",
+          "a": "It should contain the question, the resolved metric, the definition version, the data sources, the model and prompt versions, the output and the approval record. Keep the bundle immutable and link it to the answer so a reviewer can reconstruct what was known at the reporting date."
+        },
+        {
+          "q": "Is an AI generated answer suitable for regulated reporting?",
+          "a": "It can be suitable when governed as a draft supported by evidence. The assistant may assemble sources and explain a calculation, but a named role must review the definition, lineage and version state before release. The evidence trail, not the fluency of the answer, determines whether the figure can be defended."
+        },
+        {
+          "q": "How often should answer records be reviewed?",
+          "a": "Use a scheduled sample, such as a short monthly review, plus event driven checks when a definition, model or source changes. Sampling keeps the process proportionate while still revealing repeated errors. The sample should cover routine answers and a few high impact reports so the review does not only inspect easy cases."
+        },
+        {
+          "q": "What is definition drift?",
+          "a": "Definition drift occurs when the same named metric is calculated under a different rule, scope or reporting basis. A revenue figure may shift because booked amounts replaced collected amounts, even if the source data is unchanged. Version the definition and record the reason for the change so reviewers can explain the difference."
+        },
+        {
+          "q": "Should every small number change be escalated?",
+          "a": "No. Agree a threshold in advance and log minor differences for sampling. Escalate changes that affect reported figures, cross entity comparisons or decisions already communicated. A proportionate threshold keeps review credible; if every trivial difference is escalated, reviewers may stop noticing the changes that matter."
+        }
+      ],
+      "category": "Data Governance",
+      "keywords": [
+        "evidence trail",
+        "conversational analytics",
+        "source lineage",
+        "semantic definition",
+        "version control",
+        "approval record",
+        "regulated reporting",
+        "auditability"
+      ]
+    },
+    "zh_cn": {
+      "title": "受监管报告中的 AI 答案证据链",
+      "description": "把对话分析变成可审计能力，需要把每个答案连接到数据血缘、统一定义、版本记录与审批。本文为受监管报告团队提供中国香港及亚太地区的治理原则，不构成法律建议。",
+      "kicker": "数据治理 · 可审计分析",
+      "answer": "当企业能够重建一个答案的产生过程，而不只是看到最终数字时，这个 AI 答案才具备可审计性。对中国香港及亚太地区受监管报告团队而言，实用的证据单元是答案记录：问题原文、所用指标定义、引用的数据源与文档、模型和提示词版本，以及发布前的审批。把这些要素固定保存并标注时间，让复核者能从答案回溯到数据血缘，也能向前追踪到使用该数字的决策。数字变化时，对比版本、识别原因，并记录谁接受了变更。这是治理设计，不是法律建议。",
+      "takeaways": [
+        "把每个 AI 答案当作一条记录，包含问题、定义、血缘、模型版本、审批和具名复核轨迹。",
+        "为每个受监管指标发布统一语义定义，让答案追溯到约定算法，而不是对提示词的临时解释。",
+        "把提示词、模型、数据快照和审批一起版本化；缺少上下文的数字无法用于复核。",
+        "数字变化时，在有记录的复核路径中区分源数据修正、定义漂移和模型行为差异。"
+      ],
+      "sections": [
+        {
+          "h2": "什么让受监管报告中的 AI 答案可审计？",
+          "paragraphs": [
+            "可审计的答案并不只是展示当下看起来正确，而是让后来接手的人在没有参与原始提问的情况下仍能重建它。这意味着要保留问题措辞、所套用的语义定义、查询过的数据源、模型版本以及放行审批。在受监管报告里，记录与数字本身同等重要，因为复核常常发生在决策之后的数周。缺少任何一项，答案就会退化为一句无法验证的结论，团队也很难说明当时依据了什么。否则一旦遇到追问，团队只能依靠个人回忆，难以说明当时的口径与来源。",
+            "对话界面让这件事比静态报表更难。用户可以改写问题、筛选结果并导出数字，而报表系统里未必留下痕迹。解决办法是把每次交互视为一个证据事件，结构化记录自然语言输入、被解析出的指标、查询时间和提问者身份。日志应当可搜索、可导出，并与最终答案关联。这样复核者不必依赖个人记忆，也能重新找到当时的问题与输出。保存期限应与报告周期和复核需要相匹配，避免证据在真正需要时已经不可得。",
+            "证据记录一旦生成就应保持不可变。纠正应以追加方式写入，而不是改写历史，因为复核者需要看到当时知道什么。最终答案与证据包要分开存放：答案保持简短，证据包承载定义、血缘与签批。这样的分离让忙碌的审阅者先读结论，再通过一个入口进入底层支持材料，既提高效率，也避免把完整审计材料塞进正文。同时设置访问权限，只允许获授权人员修改支持材料，并记录修改人。",
+            "原则层面先达成一致即可启动。团队未必需要新平台，但需要明确什么算完整的答案记录，以及谁有权确认它。中国香港及亚太地区的团队常跨多个实体与数据驻留安排运作，因此记录还要说明证据存放在哪里、谁可以访问、越权时找谁处理。这是治理设计，不是法律建议；具体合规判断应由具备资质的专业角色完成。把访问规则与记录一并说明，让复核者从一开始就清楚证据的边界。"
+          ],
+          "bullets": [
+            "完整的答案记录应连接问题、指标定义、数据源、模型版本、输出与审批。",
+            "复核者应能在不询问原分析人员的情况下，依据记录重放答案。"
+          ],
+          "steps": [],
+          "table": null
+        },
+        {
+          "h2": "数据血缘与语义定义如何衔接？",
+          "paragraphs": [
+            "数据血缘说明数字来自哪里，语义定义说明数字代表什么。受监管报告两者都需要，因为一个数值可能在技术上正确，却指向了错误的指标。先从指标登记册入手，为每个受监管术语确定唯一负责人、唯一算法和经批准的描述。当 AI 助手把问题解析到某个指标时，应当引用该登记册条目，而不是自行推断口径。引用应在答案中可见，而不是埋在工程日志里，让复核者一眼看到依据。",
+            "血缘随后追踪指标背后的输入。记录所用表格、文档与抽取文件，记录刷新时间和所有转换步骤。若一个数字由多个系统拼接而成，还要展示关联键与排除规则。复核者因此可以沿着显示答案一路回到系统记录，而不必依赖分析人员的口头说明。血缘不需要堆砌技术细节，关键是可读、可核对、可复现。还要标明数据负责人，让复核者知道遇到异常输入时应该向谁求证。",
+            "定义也必须随答案一起传递。名为收入的指标可能指已签约、已开票或已回款，不同口径会改变报告结果。把定义版本与查询一起保存，数月后仍能正确解释答案。跨地区运营的团队还要注明该定义服务于哪个实体、哪套报告基础，以及是否有区域例外。否则同一名称在不同团队之间会造成看似精确却不可比的结论。除版本号外还要记录生效日期，避免跨期比较时误用旧口径。",
+            "让血缘既能被机器读取，也能被人读懂。图谱对工程师有用，但业务复核者往往需要一段简短叙述：哪个来源、哪条规则、哪位负责人。两种视图应来自同一份元数据，避免互相矛盾。目标不是记录越多越好，而是提供足够证据，让未参与会议的同事也能解释这个数字，并在需要时追溯到源头。这也能减少两个团队用同一数字表达不同含义的情况。"
+          ],
+          "bullets": [
+            "把每个受监管指标映射到一名定义负责人、一套算法和一份经批准的描述。",
+            "展示每个显示数字背后的来源、刷新时间、转换步骤与排除规则。"
+          ],
+          "steps": [],
+          "table": null
+        },
+        {
+          "h2": "版本与审批记录为什么重要？",
+          "paragraphs": [
+            "今天生成的答案，明天可能因提示词、模型或数据变化而无法重现。版本化记录的是答案产生时系统所处的状态。保存提示词模板、模型版本、检索配置和数据快照的标识，复核者就能重建原始条件，并判断后续变化是否导致不同数字。没有这些标识，团队只能凭印象解释差异，证据链也会在第一次追问时断裂。这些标识应随答案保存，而不是留在工程师单独维护的笔记中。",
+            "审批记录补上责任维度。它显示谁认可了定义，谁复核了证据包，以及谁把数字放行进入报告。审批应绑定到具体版本，而不是一个可被覆盖的文档标题。底层数据变更后，旧审批仍然对应旧版本，新状态需要新审批。这样在复核或复盘时，报告版本、证据版本和批准版本之间可以一一对应。审批意见可以简短，但要明确列出已复核的证据范围。",
+            "这一点在跨地区团队尤其有用。区域复核者可能依赖中心批准的定义，而源数据留在本地系统。版本化审批把这种关系写明，也减少关于数字是在重述之前还是之后获批的争议，因为顺序已经留在证据轨迹里。对于需要多实体汇总的报告，版本标识还能帮助判断某个区域是否沿用了过期口径。这种清晰性在区域数字并入集团报告时尤其重要。",
+            "不要把模型当成审批人。助手可以汇集证据并起草说明，责任仍由具名岗位承担。把决定写成简短陈述：复核了什么、依据哪个版本、接受了什么结果，并与答案一起保存。后来读者因此同时看到计算过程与人为判断。若审批意见只停留在聊天记录中，它很容易在人员变动后失去上下文。若决定受到质疑，记录能显示当时可供判断的依据。"
+          ],
+          "bullets": [
+            "把审批绑定到定义、数据快照与提示词配置的准确版本。",
+            "保持具名复核人可见；助手准备证据，但不拥有决定权。"
+          ],
+          "steps": [],
+          "table": null
+        },
+        {
+          "h2": "当报告数字发生变化时该怎么办？",
+          "paragraphs": [
+            "报告数字变化并不自动等于错误。它可能来自源数据修正、定义调整、模型版本更新，或问题解析方式改变。可审计的做法是在改动记录前先分类原因。变更说明应写明旧值、新值、理由以及支持差异的证据。未经分类就覆盖旧值，会让后续复核失去比较基准，也会让团队难以回答变化何时开始。指定变更说明的负责人，避免分类依赖个人记忆。",
+            "先区分三类常见原因。源数据修正表示底层记录曾有误并已修复。定义漂移表示指标含义因新规则或实体范围变化而改变。模型行为表示同一问题在提示词或模型更新后被解析成不同口径。每类原因对应不同复核人和不同后续动作。把原因写进证据链，能让下一次变化更快定位，而不是重复排查。记录谁作出判断以及何时作出，因为不同原因对应不同复核人。",
+            "不要覆盖旧答案。把它保留为历史版本，并让新答案与之关联。复核者因此能看到顺序、比较证据包，并理解数字为何移动。这比只保留当前值更有用，因为受监管报告常常关心在特定报告日知道并批准了什么。历史版本还能说明某些结论为何在当期被接受，即使后来口径已经调整。两个版本应在同一问题标识下可检索，方便前后对照。",
+            "设定与报告流程相匹配的复核阈值。小幅变化可记录后抽样检查，重大变化应在重新发布前由具名复核人确认。阈值应事先约定并一致执行，避免同一类差异在不同团队得到不同处理。目标是从发现到决定形成可预测的路径，而不是让每个细小差异都中断报告周期。把阈值与指标定义一起发布，让所有团队使用同一判断标准。"
+          ],
+          "bullets": [
+            "在重新发布前，把每次变化归类为源数据修正、定义漂移或模型行为。",
+            "把修订答案与历史版本关联，让复核者可以并排比较证据。"
+          ],
+          "steps": [],
+          "table": null
+        },
+        {
+          "h2": "中国香港及亚太团队如何分阶段建立复核路径？",
+          "paragraphs": [
+            "从一个定义稳定、错误代价清晰的报告领域开始。梳理人们最常提出的问题、问题背后的指标，以及供给数据的相关系统。为该领域建立最小可用的答案记录，并测试复核者能否在不求助他人的情况下重算一个数字。只有当记录在实际复盘中证明有用，再考虑扩展到更多主题。把范围边界写清楚，后续扩展时才不会混淆最初的证据集合。",
+            "接着跨证据链分配责任。数据负责人维护血缘，定义负责人维护口径，模型负责人维护提示词与版本，报告负责人维护审批。区域团队里这些岗位可能分属不同实体，因此记录升级联系人与备份人。清晰的责任能让证据链成为持续维护的资产，而不是一堆无人更新的材料。为每个岗位指定备份人，避免结账期间出现单点依赖。",
+            "然后让复核成为常规动作，而不是例外处理。定期安排简短会议，抽样检查答案记录，确认定义仍与内部政策一致，并核对变更说明是否完整。把发现用于改进模板，而不是追究个人。学习式复核会让分析人员更早暴露不确定性，因为那时修正成本最低，也更容易保留完整背景。按原因跟踪重复问题，再据此调整模板或源数据映射。",
+            "最后把原则告诉使用者。说明证据链包含什么、如何申请复核、数字变化时该做什么。简明指引比隐藏控制更能建立信任。最终得到的是一种可被质疑、可被重放、可在报告流程中解释的对话分析能力，同时不必把每个答案都变成一次委员会决策。对跨地区团队而言，这种透明度也是协同的基础。申请重放的入口应与提问入口一样简单，降低使用门槛。"
+          ],
+          "bullets": [
+            "先选一个稳定的报告领域，验证复核者能否重放一个数字。",
+            "按计划抽样复核答案记录，并用样本发现改进模板。"
+          ],
+          "steps": [],
+          "table": null
+        }
+      ],
+      "flow": {
+        "title": "从提问到获批答案的复核路径",
+        "steps": [
+          {
+            "name": "记录问题",
+            "text": "保存原始提问、提问者、时间和解析出的指标，形成可搜索的入口。"
+          },
+          {
+            "name": "锁定口径",
+            "text": "引用指标登记册中的定义版本，并确认实体范围与报告基础。"
+          },
+          {
+            "name": "串联血缘",
+            "text": "连接数据源、刷新时间、转换规则与排除条件，说明数字如何形成。"
+          },
+          {
+            "name": "完成审批",
+            "text": "由具名复核人依据证据包作出决定，并把审批绑定到具体版本。"
+          },
+          {
+            "name": "留存重放",
+            "text": "把答案与证据包关联保存，让后续复核可以重放当时的判断。"
+          }
+        ]
+      },
+      "bar": {
+        "title": "示例：各控制环节的复核投入占比",
+        "unit": "%",
+        "rows": [
+          {
+            "label": "数据血缘核对",
+            "value": 32
+          },
+          {
+            "label": "定义口径对齐",
+            "value": 27
+          },
+          {
+            "label": "版本状态确认",
+            "value": 24
+          },
+          {
+            "label": "审批证据归档",
+            "value": 17
+          }
+        ]
+      },
+      "matrix": {
+        "title": "示例：证据控制选择矩阵",
+        "head": [
+          "控制点",
+          "需保存的证据",
+          "复核触发"
+        ],
+        "rows": [
+          [
+            "指标定义",
+            "定义版本、负责人、算法说明",
+            "口径或实体范围调整"
+          ],
+          [
+            "数据血缘",
+            "来源、刷新时间、转换规则",
+            "源系统变更或重述"
+          ],
+          [
+            "模型版本",
+            "提示词、模型、检索配置",
+            "模型升级或答案异常"
+          ],
+          [
+            "审批记录",
+            "复核人、决定、批准时间",
+            "对外发布前或数字变化"
+          ]
+        ]
+      },
+      "donut": {
+        "title": "示例：证据包的构成",
+        "slices": [
+          {
+            "label": "定义与口径",
+            "value": 30
+          },
+          {
+            "label": "来源与血缘",
+            "value": 30
+          },
+          {
+            "label": "版本与配置",
+            "value": 22
+          },
+          {
+            "label": "审批与复核",
+            "value": 18
+          }
+        ]
+      },
+      "trend": {
+        "title": "示例：答案复核覆盖率的变化",
+        "labels": [
+          "2023",
+          "2024",
+          "2025",
+          "2026"
+        ],
+        "values": [
+          30,
+          45,
+          62,
+          78
+        ]
+      },
+      "roadmap": {
+        "title": "证据链的落地阶段",
+        "phases": [
+          {
+            "period": "第 1 至 30 天",
+            "title": "选定领域",
+            "desc": "选择一个定义稳定的报告领域，梳理高频问题与指标，建立最小答案记录。"
+          },
+          {
+            "period": "第 31 至 60 天",
+            "title": "串联证据",
+            "desc": "接入血缘、定义版本与模型版本，让复核者可以重放答案并发现问题。"
+          },
+          {
+            "period": "第 61 至 90 天",
+            "title": "形成常态",
+            "desc": "设定抽样复核与变更阈值，把经验固化到模板和岗位责任中。"
+          }
+        ]
+      },
+      "faq": [
+        {
+          "q": "证据链应包含哪些内容？",
+          "a": "应包含问题原文、解析后的指标、定义版本、数据源、模型与提示词版本、输出以及审批记录。证据包一旦生成就保持不可变，并与答案关联，让复核者能够在报告日这一时间点重建当时掌握的信息与作出的判断。"
+        },
+        {
+          "q": "AI 生成的答案能用于受监管报告吗？",
+          "a": "可以在受治理的前提下作为有证据支撑的草稿。助手可以汇集来源并解释计算，但必须由具名岗位在发布前复核定义、血缘和版本状态。决定答案是否可辩护的是证据链，而不是答案表述是否流畅。"
+        },
+        {
+          "q": "答案记录应多久复核一次？",
+          "a": "采用定期抽样，例如每月一次简短复核，并在定义、模型或数据源变化时触发专项检查。抽样能保持流程适度，同时发现重复错误。样本应覆盖常规答案和少量高影响报告，避免只检查容易的案例。"
+        },
+        {
+          "q": "什么是定义漂移？",
+          "a": "同一个指标名称在不同规则、范围或报告基础上被计算，就发生了定义漂移。例如收入从已签约改为已回款，即使源数据未变，结果也会变化。为定义版本化并记录原因，复核者才能解释差异并判断是否跨期可比。"
+        },
+        {
+          "q": "每个细小的数字变化都要升级处理吗？",
+          "a": "不必。事先约定阈值，小幅差异记录后抽样检查。影响已报告数字、跨实体比较或已对外沟通决策的变化才需要升级。阈值过于敏感会让复核者疲于处理琐事，反而忽略真正重要的变化。"
+        }
+      ],
+      "category": "Data Governance",
+      "keywords": [
+        "证据链",
+        "对话分析",
+        "数据血缘",
+        "语义定义",
+        "版本控制",
+        "审批记录",
+        "受监管报告",
+        "可审计性"
+      ]
+    }
+  }
+}
