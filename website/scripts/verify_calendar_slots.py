@@ -1,5 +1,5 @@
 #!/usr/bin/env python3
-"""Gate: 3 posts/day and S1/S2/S3 coverage for every 2026 day, in all 3 languages.
+"""Gate: 3 posts/day and S1/S2/S3 coverage for every completed 2026 day, in all 3 languages.
 
 Checks the published HTML itself (not the ledger), so an article edited by hand
 cannot silently break the cadence. Derived from CONTENT_PILLARS.json.
@@ -63,8 +63,12 @@ def main() -> int:
         # not only days that happen to have files. The old version gave a
         # false green when the daily generator skipped one or more days.
         day = date(2026, 1, 1)
+        # Only completed days are enforceable. The WorkBuddy batch runs at
+        # 09:00 HKT, so checking the current day before that would produce a
+        # false red even though the day is still in progress.
         today = date.today()
-        while day <= today:
+        check_end = today - timedelta(days=1)
+        while day <= check_end:
             key = day.isoformat()
             items = byday.get(key, [])
             if len(items) != 3:

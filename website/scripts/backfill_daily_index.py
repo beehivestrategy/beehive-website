@@ -51,7 +51,7 @@ LANGS = {
     },
 }
 CARDS = ROOT / "assets/blog/cards"
-ASSET_V = "20261123.01"
+ASSET_V = "20261207.01"
 CUTOFF = "2025-01-01"  # backfill the full archive; dedup by href keeps it idempotent
                        # (was 2026-11-23, which left 19 older articles out of the index)
 MONTHS_EN = ["January", "February", "March", "April", "May", "June",
