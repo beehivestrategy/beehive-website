@@ -92,6 +92,16 @@ def check(web: pathlib.Path = WEB) -> list[str]:
     if serif_svgs:
         problems.append(f"{serif_svgs} diagram SVGs have no font-family")
 
+    for served, indexed in (("blog.html", "blog/index.html"),
+                            ("zh-cn/blog.html", "zh-cn/blog/index.html"),
+                            ("zh-hk/blog.html", "zh-hk/blog/index.html")):
+        a = (web / served).read_text(encoding="utf-8", errors="ignore")
+        b = (web / indexed).read_text(encoding="utf-8", errors="ignore")
+        dates_a = re.findall(r'data-date="([^"]+)"', a)
+        dates_b = re.findall(r'data-date="([^"]+)"', b)
+        if dates_a != dates_b:
+            problems.append(f"{served} is out of sync with {indexed} ({len(dates_a)} vs {len(dates_b)} cards)")
+
     sys.path.insert(0, str(web / "scripts"))
     import rebuild_v9  # noqa: E402
 

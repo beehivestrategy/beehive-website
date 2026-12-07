@@ -174,6 +174,11 @@ def main() -> int:
         raise SystemExit("FAILED: OG cards")
 
     run("backfill_daily_index.py", "--apply")
+    # /blog, /zh-cn/blog and /zh-hk/blog are served from the root blog.html
+    # files, not from blog/index.html. Sync them in the same batch or the
+    # live index keeps serving yesterday's cards.
+    subprocess.run([sys.executable, str(ROOT / "_v4" / "sync_blog_index.py"), "--apply"],
+                   cwd=ROOT, check=True)
     run("patch_favicon_refs.py", "--apply")
     run("iconify_share_buttons.py", "--apply")
     run("gen_llms_txt.py")
