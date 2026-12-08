@@ -102,6 +102,14 @@ def check(web: pathlib.Path = WEB) -> list[str]:
         if dates_a != dates_b:
             problems.append(f"{served} is out of sync with {indexed} ({len(dates_a)} vs {len(dates_b)} cards)")
 
+    redirect_lines = [l.strip() for l in (web / "_redirects").read_text(
+        encoding="utf-8", errors="ignore").splitlines() if l.strip() and not l.lstrip().startswith("#")]
+    catch_all = "/* /404.html 404"
+    if redirect_lines and redirect_lines[-1] != catch_all:
+        problems.append("redirect catch-all /* /404.html 404 must be the final _redirects rule")
+    if len(redirect_lines) > 2000:
+        problems.append(f"_redirects has {len(redirect_lines)} rules (Cloudflare static limit 2000)")
+
     legacy_links = 0
     for p in web.rglob("*.html"):
         rel = p.relative_to(web).as_posix()
