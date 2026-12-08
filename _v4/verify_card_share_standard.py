@@ -109,6 +109,19 @@ def check(web: pathlib.Path = WEB) -> list[str]:
         problems.append("redirect catch-all /* /404.html 404 must be the final _redirects rule")
     if len(redirect_lines) > 2000:
         problems.append(f"_redirects has {len(redirect_lines)} rules (Cloudflare static limit 2000)")
+    seen_dynamic = False
+    for line in redirect_lines:
+        if line == catch_all:
+            continue
+        fields = line.split()
+        if len(fields) < 3:
+            continue
+        is_dynamic = "*" in fields[0] or ":" in fields[0]
+        if is_dynamic:
+            seen_dynamic = True
+        elif seen_dynamic:
+            problems.append("static redirect appears after a dynamic rule; Cloudflare will drop it")
+            break
 
     legacy_links = 0
     for p in web.rglob("*.html"):

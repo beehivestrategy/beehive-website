@@ -262,8 +262,18 @@ def main() -> int:
     for source, canonical in sorted(svg_rewrites.items()):
         extra_rules.append(f"/{source} /{canonical} 200")
 
-    with (DEPLOY_ROOT / "_redirects").open("a", encoding="utf-8") as handle:
-        handle.write("\n".join(extra_rules) + "\n")
+    # Cloudflare Pages requires static rules before dynamic ones and silently
+    # drops static rules that appear after the first dynamic rule. The
+    # generated asset rules are dynamic (they use :splat), so they must go
+    # immediately before the catch-all, never after it.
+    redirect_path = DEPLOY_ROOT / "_redirects"
+    lines = redirect_path.read_text(encoding="utf-8").splitlines()
+    catch = "/* /404.html 404"
+    lines = [line for line in lines if line.strip() != catch]
+    while lines and not lines[-1].strip():
+        lines.pop()
+    lines += [""] + extra_rules + ["", catch]
+    redirect_path.write_text("\n".join(lines) + "\n", encoding="utf-8")
 
     print(f"Production deploy tree: {DEPLOY_ROOT}")
     print(f"Tracked public files: {len(public):,}")

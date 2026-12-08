@@ -1,4 +1,7 @@
-# === Slug migration 2026-11-12: /fde -> /aifde (canonical keeps link equity) ===
+# Beehive Strategy redirects
+# Cloudflare Pages requires static rules before dynamic rules.
+# Static rules first:
+
 /fde /aifde 301
 /fde/ /aifde 301
 /fde.html /aifde 301
@@ -8,21 +11,13 @@
 /zh-hk/fde /zh-hk/aifde 301
 /zh-hk/fde/ /zh-hk/aifde 301
 /zh-hk/fde.html /zh-hk/aifde 301
-
-# === Pricing removal 2026-10-21: no pricing published on the site; send to contact ===
 /pricing /contact 301
 /pricing/ /contact 301
 /zh-cn/pricing /zh-cn/contact 301
 /zh-cn/pricing/ /zh-cn/contact 301
 /zh-hk/pricing /zh-hk/contact 301
 /zh-hk/pricing/ /zh-hk/contact 301
-
-# === Locale migration 2026-10-20: /zh-tw/ -> /zh-hk/ (Hong Kong Traditional Chinese) ===
-/zh-tw/* /zh-hk/:splat 301
 /zh-tw.html /zh-hk/ 301
-
-# === Specific redirects (added 2026-09-01 from GSC indexing drilldown) ===
-# 301: typo / double-prefix article URLs → live canonical
 /blog/articles/articles/agentic-workflows-enterprise-automation.html /blog/articles/agentic-workflows-enterprise-automation.html 301
 /blog/articles/articles/ai-agent-orchestration-patterns-2026.html /blog/articles/ai-agent-orchestration-patterns-2026.html 301
 /blog/articles/articles/ai-agents-professional-services-beyond-billable-hours.html /blog/articles/ai-agents-professional-services-beyond-billable-hours.html 301
@@ -84,34 +79,16 @@
 /about-our-company/ /about 301
 /about-us /about 301
 /about-us/ /about 301
-
-# Locale confusion paths — typo nesting (no live target)
 /zh-cn/zh-hk /zh-cn 404
 /zh-hk/zh-hk /zh-hk 404
 /zh-hk/blog/articles/zh-cn/blog/articles/data-visualization-ai-insights /zh-hk 404
 /zh-hk/blog/articles/zh-hk/about /zh-hk/about 404
 /zh-hk/blog/articles/zh-hk/contact /zh-hk/contact 404
-
-# === Consolidate legacy /training/* (public, noindex) → confidential training subdomain (2026-09-24) ===
-# Single source of truth for all training material is now training.beehivestrategy.com (Cloudflare Access-gated).
 /training/ https://training.beehivestrategy.com/ 301
-/training/* https://training.beehivestrategy.com/ 301
-
-# === Duplicate root homepages → canonical locale roots (2026-10-20) ===
-# 根目录的 zh-cn.html / zh-tw.html 是与 /zh-cn/ /zh-hk/ 重复的首页，
-# 0 内链、不在 sitemap；保留文件做兜底，访问一律 301 到规范路径。
 /zh-cn.html /zh-cn/ 301
 /zh-hk.html /zh-hk/ 301
-
-# === Insights → Blog (2026-10-20) ===
-# 首页 Perspectives 卡片曾指向 /insights，但站内实际只有 /blog；
-# 链接已改指 /blog，这里为外部/历史引用保留 301。
 /insights /blog 301
 /insights/ /blog 301
-
-
-# === Pruned 4th posts (2026-11-26) ===
-# Removed 4th post/day so every 2026 day has exactly 3 posts.
 /blog/articles/enterprise-ai-funding-ma-q3-2026 /blog/ 301
 /blog/articles/enterprise-ai-funding-ma-q3-2026.html /blog/ 301
 /blog/articles/global-ai-recap-2026-09-02 /blog/ 301
@@ -166,10 +143,6 @@
 /zh-hk/blog/articles/the-hidden-costs-of-sticking-with-traditional-consulting-20261121.html /zh-hk/blog/ 301
 /zh-hk/blog/articles/the-hidden-cost-of-poor-data-governance-in-hong-kong-20261122 /zh-hk/blog/ 301
 /zh-hk/blog/articles/the-hidden-cost-of-poor-data-governance-in-hong-kong-20261122.html /zh-hk/blog/ 301
-
-# === Catch-alls (last) ===
-# 404 page (no trailing-slash strip — specific rules above handle slashes)
-# === GSC duplicate canonical 2026-12-08: non-canonical variants -> canonical slug ===
 /blog/articles/real-time-data-streaming-for-ai-powered-decisions.html /blog/articles/real-time-data-streaming-ai-decisions 301
 /blog/articles/measuring-ai-roi-metrics-that-matter-for-the-board.html /blog/articles/ai-roi-measurement-board 301
 /blog/articles/rise-agentic-workflows-enterprise-software.html /blog/articles/agentic-workflows-enterprise-software-feb2025 301
@@ -178,15 +151,11 @@
 /blog/articles/ai-model-evaluation-metrics-that-matter-for-business.html /blog/articles/ai-model-evaluation-metrics-business 301
 /blog/articles/building-an-ai-ready-workforce-training-vs-hiring.html /blog/articles/building-ai-ready-workforce-training-vs-hiring 301
 /blog/articles/the-semantic-layer-as-a-product-designing-for-reusability.html /blog/articles/semantic-layer-product-design-reusability 301
-
-# === GSC duplicate canonical: directory slash variants ===
 /blog/ /blog 301
 /zh-cn/blog/ /zh-cn/blog 301
 /zh-hk/blog/ /zh-hk/blog 301
 /zh-cn /zh-cn/ 301
 /zh-hk /zh-hk/ 301
-
-# === GSC 404 recovery 2026-12-08: exact legacy paths -> canonical (599) ===
 /articles/build-vs-buy-ai-platforms-enterprise-2025 /blog/articles/build-vs-buy-ai-platforms-enterprise-2025 301
 /articles/data-quality-framework-ai-ready-enterprise-apr /blog/articles/data-quality-framework-ai-ready-enterprise-apr 301
 /articles/gdpr-ai-systems-compliance-checklist-2025 /blog/articles/gdpr-ai-systems-compliance-checklist-2025 301
@@ -786,5 +755,10 @@
 /zh-hk/articles/year-end-data-strategy-review-playbook-oct2025 /zh-hk/blog/articles/year-end-data-strategy-review-playbook-oct2025 301
 /zh-hk/articles/zero-trust-architecture-for-ai-platforms /zh-hk/blog/articles/zero-trust-architecture-for-ai-platforms 301
 /zh-hk/articles/zero-trust-security-ai-platforms /zh-hk/blog/articles/zero-trust-security-ai-platforms 301
+
+# Dynamic rules last:
+
+/zh-tw/* /zh-hk/:splat 301
+/training/* https://training.beehivestrategy.com/ 301
 
 /* /404.html 404
