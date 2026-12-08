@@ -1,0 +1,478 @@
+{
+  "data-freshness-contracts-for-ai-answers-20261208": {
+    "published": "2026-12-08",
+    "modified": "2026-12-08",
+    "slot": "S2",
+    "pillar": "P07",
+    "payload": {
+      "title": "Data Freshness Contracts for AI Answers",
+      "description": "An AI answer is only as current as the contract behind its sources. Define as-of times, refresh cadence, lag tolerance and late-data behaviour before use.",
+      "kicker": "P07 Data governance, currency before confidence",
+      "answer": "A data freshness contract states how current the information behind an AI answer must be and what happens when it is not. It names each source, its refresh cadence, the as-of time shown with the answer, and the tolerance for delay by decision type. Without that contract, a dashboard figure and an assistant answer can both be accurate in form while disagreeing about time. A useful contract is short and operational. It distinguishes figures that must be same day from those that tolerate a weekly lag, and it says what the assistant should do when a source is late: label the gap, offer the last good value or decline. ",
+      "takeaways": [
+        "State the as-of time beside every answer so users can judge whether the figure fits the decision in front of them.",
+        "Set lag tolerance by decision, not by system, because a weekly figure can be fresh enough for planning and too late for operations.",
+        "Give the assistant an explicit late-data behaviour: label the gap, show the last good value or refuse to answer.",
+        "Review freshness exceptions monthly and treat repeated lateness as a source problem inside the pipeline rather than a prompt problem."
+      ],
+      "sections": [
+        {
+          "h2": "Freshness is a contract, not a displayed timestamp",
+          "paragraphs": [
+            "A timestamp on a screen is not a freshness contract. It tells a user when a page was built or when a query completed, not when the underlying transaction happened. A freshness contract separates them explicitly. It defines the event time of the underlying record, the time the source refreshed, and the time the assistant answered. Event time supports the business narrative, refresh time supports the reliability judgment, and answer time supports the audit trail. When only one timestamp is shown, users fill the gaps with assumptions. Those assumptions are usually generous, which is why an undated answer is riskier than an answer with a visible limitation.",
+            "The contract should be written against decisions rather than dashboards. Start with the questions users ask the assistant and group them by the action that follows. A stock availability question asked before a customer commitment needs a different freshness standard from a quarterly trend question asked in a planning meeting. This is not a technical inventory exercise; it is a negotiation between the data owner and the decision owner. The output is a short table that anyone can read: source, cadence, as-of rule and late-data behaviour. That table becomes the reference point for both the assistant and the reviewer.",
+            "Freshness contracts also resolve a subtle problem in conversational interfaces. A chat answer looks immediate, so users assume the information is immediate too. A contract makes the promise explicit and bounded. It tells the user which parts of the answer are current, which parts are based on the last completed refresh, and which parts are calculated from a definition that may still be under review. This honesty does not reduce adoption. In practice, users prefer a bounded answer they can defend in a meeting to a fluent answer that collapses under the first follow-up question. The contract is what makes the boundary visible without making the interface unusable."
+          ],
+          "bullets": [],
+          "steps": [],
+          "table": null
+        },
+        {
+          "h2": "Declare the as-of boundary for every answer",
+          "paragraphs": [
+            "The as-of boundary is the most useful single line in a freshness contract. It answers the question a reviewer always asks: as of when? An answer without that line can be correct today and misleading tomorrow, especially when the user forwards it into a report. The boundary should be generated from source metadata, not typed by the model. If a figure comes from a table refreshed at 02:00, the answer should say that the data reflects the 02:00 refresh, even if the question was asked at 16:00. Users who understand the difference stop treating the assistant as a real-time system and start treating it as a governed one.",
+            "As-of boundaries need a format people can read. A full technical timestamp in the middle of a sentence interrupts the answer and encourages users to skip it. A short phrase placed beside the figure works better, with the full detail available on request. The contract should therefore specify both the visible form and the stored form. The visible form might state the refresh date and the source system. The stored form should hold the exact refresh time, the query that produced the figure and the definition version. Business users need the visible form when they decide whether to act now or wait. Serving both from the same metadata avoids divergence.",
+            "Some answers combine several sources with different as-of times. A margin figure may join yesterday sales with a product master that changed last month. The contract should require the assistant to expose the youngest and oldest boundary in that combination, rather than presenting one convenient time. It is a rule for the cases where the gap could change the decision. A short note saying that one input is refreshed daily and another monthly tells the user where to be careful. Combined answers are where freshness contracts earn their keep, because a single-source answer is easy to reason about and a joined answer rarely is."
+          ],
+          "bullets": [],
+          "steps": [],
+          "table": null
+        },
+        {
+          "h2": "Set lag tolerance by decision, not by system",
+          "paragraphs": [
+            "Lag tolerance belongs to the decision, not the system. A data platform may refresh nightly, which is adequate for a weekly planning review and inadequate for a same-day customer commitment. If the contract is written at the system level, one threshold is applied to both and one of the two users is badly served. Write it at the decision level instead. For each decision group, state the maximum acceptable age of the underlying data and the consequence of exceeding it. A planning answer may proceed with a note. An operational answer may need to stop and direct the user to a live source. The same source can support both behaviours.",
+            "Tolerance should be expressed in business language. Instead of a service level in minutes, use phrases that match the way work is described: before the morning allocation, after the daily close, within the agreed reporting week. This makes the contract reviewable by the people who own the decision, not only by the engineers who operate the pipeline. A contract written in business language also travels better across teams and jurisdictions. A regional office can tell whether the rule fits its local cut-off time without translating a configuration file. ",
+            "Set tolerance with a margin for reality. Every pipeline has a window in which refresh is late but not yet a problem. If the contract sets the threshold at the exact advertised refresh time, the assistant will raise alerts during normal variance and users will learn to ignore them. The buffer should be agreed with the data owner and recorded alongside the threshold. It should also be reviewed when the source changes, because a migration or a new upstream system can alter the normal variance. A rule that was reasonable when written can become noisy or permissive as the data estate evolves."
+          ],
+          "bullets": [],
+          "steps": [],
+          "table": null
+        },
+        {
+          "h2": "What the assistant should do when a source is late",
+          "paragraphs": [
+            "Late data is the moment a freshness contract proves its value. Without a rule, the assistant either answers from stale information as though nothing happened, or refuses in a way that gives the user no path forward. A contract should define three behaviours in order: label the gap, offer the last good value with its as-of boundary, or decline and point to an alternative source. Which behaviour applies depends on the decision group and the tolerance already agreed. The important point is that the choice is made in advance by a person, not inferred by a model at the moment of asking. ",
+            "The label should be specific enough to be useful: which source is late, what its last successful refresh was, and whether a partial answer is available. A generic warning trains users to scroll past it. A specific label lets a user decide whether to proceed or wait. The assistant should also record the label in the answer log, so that a reviewer can see how often users were warned and whether they acted on the warning. Over time, the log shows which sources cause the most disruption to decisions, which is a stronger basis for investment than anecdotes about a difficult dashboard.",
+            "The freshness contract should therefore define an exception path: who is notified after a defined number of late refreshes, who decides whether a source is retired from the assistant, and how affected answers are marked in hindsight. This path should connect to the same review that owns the decision groups. Otherwise the assistant becomes a place where data problems are hidden behind fluent language. A mature team treats a late source as a service issue with an owner and a resolution date. The assistant simply makes the issue visible at the point where it affects a decision, which is exactly where it should be seen."
+          ],
+          "bullets": [],
+          "steps": [],
+          "table": null
+        },
+        {
+          "h2": "How freshness contracts change review and procurement",
+          "paragraphs": [
+            "Freshness contracts change how an assistant is reviewed. A conventional review asks whether answers were correct. A freshness review asks whether answers were correct for the time at which they were given. It requires a sample of answers to be replayed against the source state at the moment of the answer, not against a current dashboard. Where the contract was followed, the reviewer can see the as-of boundary, the tolerance group and the behaviour applied. Where it was not, the gap is visible as a missing field rather than a vague complaint. ",
+            "Procurement conversations benefit from the same discipline. A buyer can ask how a platform represents as-of time, whether it supports different tolerance groups, and what it does when a source is late. Those questions separate a governed conversational layer from a polished text interface. They also avoid a common mistake: evaluating an assistant only on the quality of its language. Language quality matters, but it does not tell you whether a figure can be defended in a meeting. Ask the platform to answer with a deliberately stale source and observe whether it labels the gap. The response tells you more about operational readiness than any list of supported connectors.",
+            "Start small. Choose one decision group where timing is visibly important, write a one-page contract, and run it for a single review cycle. Collect the answers where the rule was applied and the answers where it was not. The second set is usually more instructive. It shows whether the difficulty sits in the data, the definition or the behaviour of the assistant. A freshness contract is not a document to publish and forget. It is a working agreement between the people who own data and the people who make decisions, and it earns its value each time an answer is challenged."
+          ],
+          "bullets": [],
+          "steps": [],
+          "table": null
+        }
+      ],
+      "flow": {
+        "title": "From source list to enforced freshness",
+        "steps": [
+          {
+            "name": "Name",
+            "text": "List the sources behind each answer and the decision group each answer supports."
+          },
+          {
+            "name": "Time",
+            "text": "Record the event time, refresh time and answer time that every figure can expose."
+          },
+          {
+            "name": "Set",
+            "text": "Agree the lag tolerance and late-data behaviour for each decision group."
+          },
+          {
+            "name": "Surface",
+            "text": "Show the as-of boundary beside the figure and store the full detail for review."
+          },
+          {
+            "name": "Review",
+            "text": "Sample answers against the source state at answer time and update the contract."
+          }
+        ]
+      },
+      "bar": {
+        "title": "Illustrative distribution of freshness contract work",
+        "unit": "%",
+        "rows": [
+          {
+            "label": "Source mapping",
+            "value": 30
+          },
+          {
+            "label": "Tolerance design",
+            "value": 25
+          },
+          {
+            "label": "Answer surfacing",
+            "value": 25
+          },
+          {
+            "label": "Exception review",
+            "value": 20
+          }
+        ]
+      },
+      "matrix": {
+        "title": "Decision groups and their freshness rules",
+        "head": [
+          "Decision group",
+          "Maximum acceptable age",
+          "Late-data behaviour"
+        ],
+        "rows": [
+          [
+            "Routine reporting",
+            "Last completed daily refresh",
+            "Answer with visible as-of note"
+          ],
+          [
+            "Customer commitment",
+            "Same-day verified feed",
+            "Decline and point to live source"
+          ],
+          [
+            "Planning review",
+            "Weekly definition window",
+            "Answer with boundary note"
+          ],
+          [
+            "Regulated summary",
+            "Approved snapshot only",
+            "Pause and notify the owner"
+          ]
+        ]
+      },
+      "donut": {
+        "title": "Illustrative composition of a freshness contract pack",
+        "slices": [
+          {
+            "label": "Source inventory",
+            "value": 30
+          },
+          {
+            "label": "Tolerance rules",
+            "value": 25
+          },
+          {
+            "label": "As-of display",
+            "value": 25
+          },
+          {
+            "label": "Exception path",
+            "value": 20
+          }
+        ]
+      },
+      "trend": {
+        "title": "Illustrative share of AI answers carrying a visible as-of boundary, 2023 to 2026",
+        "labels": [
+          "2023",
+          "2024",
+          "2025",
+          "2026"
+        ],
+        "values": [
+          18,
+          32,
+          49,
+          68
+        ]
+      },
+      "roadmap": {
+        "title": "Three stages for putting a freshness contract to work",
+        "phases": [
+          {
+            "period": "Week one",
+            "title": "Map sources",
+            "desc": "List the sources behind one decision group and record their real refresh behaviour."
+          },
+          {
+            "period": "Weeks two and three",
+            "title": "Agree rules",
+            "desc": "Set the tolerance, the visible as-of form and the behaviour when a source is late."
+          },
+          {
+            "period": "First review cycle",
+            "title": "Test and extend",
+            "desc": "Sample answers against source state at answer time, then move to the next decision group."
+          }
+        ]
+      },
+      "faq": [
+        {
+          "q": "What is an as-of boundary?",
+          "a": "It is the point in time that the data behind an answer reflects. It is not the time the question was asked and not the time the page was drawn. Showing it beside the figure lets a user judge whether the answer fits the decision. The full technical detail should be stored so a reviewer can reconstruct the answer later."
+        },
+        {
+          "q": "Why not use one freshness rule for every source?",
+          "a": "Because different decisions tolerate different delays. A weekly figure can be entirely adequate for planning and wholly unsuitable for a customer commitment. A single system-level rule will either be too strict for some users or too loose for others. Write the rule against the decision group and let the same source serve several groups with different behaviour."
+        },
+        {
+          "q": "What should the assistant do when data is late?",
+          "a": "Follow the behaviour agreed in advance for that decision group. Usually that means labelling the gap, offering the last good value with its as-of boundary, or declining and pointing to an alternative. The response should be consistent and specific, naming the source and the last successful refresh so the user can decide whether to proceed or wait."
+        },
+        {
+          "q": "Does a freshness contract require new technology?",
+          "a": "Not necessarily. Most of the work is an agreement about sources, decision groups and behaviour, recorded where both business and technical teams can see it. The platform must be able to expose refresh metadata and apply the rule consistently. If it cannot, that is a useful finding during evaluation rather than a reason to skip the contract."
+        },
+        {
+          "q": "How often should the contract be reviewed?",
+          "a": "At least once each review cycle, and whenever a source changes. A migration or a new upstream feed can alter normal refresh variance, making a once-sensible threshold noisy or permissive. Keep the review short: sample answers, check whether the as-of boundary and behaviour were present, and record the exceptions. The exceptions are the agenda for the next cycle."
+        }
+      ],
+      "category": "Data Governance",
+      "keywords": [
+        "data freshness",
+        "as-of boundary",
+        "AI answer governance",
+        "lag tolerance",
+        "late data",
+        "source metadata",
+        "answer review",
+        "conversational BI"
+      ]
+    },
+    "zh_cn": {
+      "title": "AI 答案的数据新鲜度契约",
+      "description": "AI 答案的可靠程度，取决于背后来源的契约。先约定截至时间、刷新节奏、延迟容忍度与迟到数据处理方式，再让用户依据数字作出决定。这份契约按决策组而非按系统设定规则，让助手在数据迟到时给出可预期的回应，使每个数字都能被复核与辩护。它把时间口径从隐含假设变成可见事实，也让数据负责人与决策负责人共享同一套判断标准。",
+      "kicker": "P07 数据治理，先讲清时效再谈可信",
+      "answer": "数据新鲜度契约说明 AI 答案背后的信息应有多新，以及做不到时该如何处理。它写明每个来源、刷新频率、随答案展示的截至时间，以及按决策类型设定的延迟容忍度。缺少这样的契约，看板数字与助手答案可能形式上都正确，却对时间口径有不同理解。用户于是选择更符合自己预期的一个，信任便悄悄流失。一份有用的契约简短且可执行：它区分必须当天获得的数字与可以容忍一周延迟的数字，并说明来源迟到时助手应当标注缺口、给出最后一个有效值，还是拒绝回答。对复核者而言，这种可预期的行为，比流畅却没有日期的答案更有价值。",
+      "takeaways": [
+        "在每个答案旁标明截至时间，让用户判断这个数字是否适合眼前的决策。",
+        "按决策而非按系统设定延迟容忍度，周度数字对规划足够新，对运营却可能太迟。",
+        "为助手写明迟到数据的处理方式：标注缺口、展示最后有效值，或拒绝回答。",
+        "每月复核新鲜度例外，把反复迟到当作来源问题处理，而不是提示词问题。"
+      ],
+      "sections": [
+        {
+          "h2": "新鲜度是契约，不是屏幕上的时间戳",
+          "paragraphs": [
+            "屏幕上的时间戳并不等于新鲜度契约。它告诉用户页面何时生成或查询何时完成，却不说明底层交易何时发生。这是三个不同的时间，混淆它们是错误决策的常见来源。新鲜度契约把它们明确分开：底层记录的事件时间、来源刷新的时间，以及助手作答的时间。三者各有用途。事件时间支撑业务叙述，刷新时间支撑可靠性判断，作答时间支撑审计线索。当界面只显示一个时间戳，用户就会用假设填补空缺，而这些假设通常偏乐观。这就是为什么一个没有日期的答案，反而比一个明确说明限制的答案更危险。",
+            "契约应当围绕决策来写，而不是围绕看板来写。从用户向助手提出的问题出发，按问题之后采取的行动分组。在客户承诺前询问库存可用性的问题，与规划会议中询问季度趋势的问题，需要不同的新鲜度标准。分组完成后，列出每个答案背后的来源，以及这些来源实际上可以被信任的间隔。这不是技术盘点，而是数据负责人与决策负责人之间的协商。产出是一张人人能读懂的简表：来源、节奏、截至规则与迟到处理。这张表成为助手与复核者共同的参照。",
+            "新鲜度契约也解决对话界面中的一个微妙问题。聊天答案看起来即时，用户便假定信息也是即时的。这种形式带着一种底层数据很少能兑现的隐含承诺。契约把承诺变得明确且有边界：它告诉用户答案中哪些部分是当前的，哪些基于最近一次完成的刷新，哪些由仍在复核的定义计算而来。这种坦诚并不会降低使用率。实践中，用户更愿意采用一个能在会议上辩护的有边界答案，而不是在第一个追问下就崩溃的流畅答案。契约的价值，正在于让边界可见，同时不让界面难以使用。"
+          ],
+          "bullets": [],
+          "steps": [],
+          "table": null
+        },
+        {
+          "h2": "为每个答案声明截至边界",
+          "paragraphs": [
+            "截至边界是新鲜度契约中最有用的一行。它回答复核者总会问的问题：截至什么时候？没有这行说明的答案，今天可能正确，明天就可能误导，尤其是在用户把它转进报告之后。边界应由来源元数据生成，而不是由模型自行填写。如果数字来自每天两点刷新的表，答案就应说明数据反映的是两点那次刷新，即便提问发生在下午四点。在运营场景中，当天承诺很常见，当天事实却并不常见，这个区别尤为重要。理解差异的用户，会停止把助手当成实时系统，转而把它当成受治理的系统。",
+            "截至边界需要一种人们愿意读的格式。把完整技术时间戳塞进句子中间，会打断答案并促使用户跳过。更好的做法是在数字旁边放一个简短短语，完整细节按需索取。因此契约应同时规定可见形式与存储形式。可见形式可以写明刷新日期与来源系统；存储形式应保留精确刷新时间、产生该数字的查询以及定义版本。几周后答案受到质疑时，复核者需要存储形式；业务用户在决定立即行动还是等待时，需要可见形式。两者从同一份元数据生成，才能避免口径分叉。",
+            "有些答案会组合多个截至时间不同的来源。毛利数字可能把昨天的销售与主数据中上个月才变更的记录关联起来。契约应要求助手在这种组合中暴露最新与最旧的边界，而不是给出一个方便的单一时间。这并不是要求每个答案都附上冗长引用，而是针对时间差可能改变决策的情形设定规则。简短说明一个输入每天刷新、另一个每月刷新，就足以提示用户何处需要谨慎。组合答案正是新鲜度契约最能发挥作用之处，因为单一来源的答案容易推理，关联答案很少如此。"
+          ],
+          "bullets": [],
+          "steps": [],
+          "table": null
+        },
+        {
+          "h2": "延迟容忍度按决策设定，而非按系统",
+          "paragraphs": [
+            "延迟容忍度属于决策，而不属于系统。数据平台也许每夜刷新，这对每周规划复盘足够，对当天客户承诺却远远不够。如果契约写在系统层面，同一个门槛会同时套用到两种场景，其中一方必定被亏待。应当改写在决策层面：为每个决策组写明底层数据可接受的最大时间差，以及超限时会产生什么后果。后果之所以重要，是因为它告诉助手下一步该怎么做。规划类答案可以带着说明继续；运营类答案可能需要停下，并把用户引导到实时来源。同一个来源完全可以支持两种不同行为。",
+            "容忍度应使用业务语言表达。与其写多少分钟的服务水平，不如写与工作方式一致的短语：早间调配之前、日结之后、约定报告周之内。这让契约可以由决策负责人复核，而不只是由维护管道的工程师理解。技术时间仍应留在存储元数据中，但不应成为唯一可见的规则。用业务语言写成的契约也更容易跨团队与地区传递。区域办公室无需翻译配置文件，就能判断规则是否符合本地结算时间。这种清晰度减少了需要专家解释的例外情况，也让复核会议上的讨论更有针对性。",
+            "设定容忍度时要为现实留出余量。每条管道都有一段刷新迟到但尚未构成问题的窗口。如果契约把门槛设在对外公布的刷新时点本身，助手会在正常波动中频繁告警，用户很快学会忽略。一个小小的缓冲能让规则真正可用。缓冲应与数据负责人共同约定，并与门槛一起记录。来源发生变化时也应复核缓冲，因为迁移或新的上游系统会改变正常波动范围。这正是新鲜度契约需要复核日期的原因：写下时合理的规则，会随着数据环境演进而变得嘈杂或过于宽松。"
+          ],
+          "bullets": [],
+          "steps": [],
+          "table": null
+        },
+        {
+          "h2": "来源迟到时助手应该怎么做",
+          "paragraphs": [
+            "数据迟到是新鲜度契约真正体现价值的时刻。没有规则，助手要么把过期信息当作无事发生一样回答，要么以用户无从继续的方式拒绝。两种反应都不令人满意。契约应依次定义三种行为：标注缺口、给出带截至边界的最后一个有效值，或拒绝并指向替代来源。适用哪一种，取决于决策组与事先约定的容忍度。关键在于这个选择由人在事前作出，而不是由模型在提问当下推断。即便底层管道不稳定，用户感受到的仍是一贯的回应，这种一致性本身就在积累信任。",
+            "标注缺口并不等于道歉。标签应当具体到可用：哪个来源迟到、最近一次成功刷新是什么时候、是否有部分答案可用。泛泛的警告只会训练用户把它划过去；具体的标签让用户自行决定继续还是等待。助手还应把标签写进答案日志，让复核者看到用户收到警告的频率，以及他们是否据此调整了行动。这把新鲜度例外变成了可衡量的运营证据。随着时间推移，日志会显示哪些来源对决策干扰最大，这比关于某张难用看板的轶事更能支撑投入决策。",
+            "来源反复迟到时，正确的修复在上游。改动提示词或界面措辞，无法让停摆的数据流恢复新鲜。因此契约应定义例外路径：经过多少次迟到刷新后通知谁、由谁决定某个来源是否退出助手、受影响的答案如何在事后标记。这条路径应接到负责决策组的同一次复核上，否则助手就会成为把数据问题藏在流畅语言背后的地方。成熟的团队把迟到来源当作有责任人、有解决日期的服务问题。助手所要做的，是在它影响决策的那一刻把问题显出来，而这正是问题最该被看见的位置。"
+          ],
+          "bullets": [],
+          "steps": [],
+          "table": null
+        },
+        {
+          "h2": "新鲜度契约如何改变复核与采购",
+          "paragraphs": [
+            "新鲜度契约改变了助手的复核方式。传统复核问答案是否正确；新鲜度复核问答案在给出的那个时点是否正确。这是更难也更有用的问题。它要求抽取一批答案，按作答时的来源状态回放，而不是拿今天的看板对照。契约被遵守时，复核者能看到截至边界、容忍组与所采用的行为；未被遵守时，缺口以字段缺失的形式显现，而不是变成一句含糊的抱怨。这种复核形式也更容易跨团队标准化，因为契约已经定义了哪些内容必须存在。",
+            "采购讨论同样受益于这套纪律。买方可以询问平台如何表示截至时间、是否支持不同的容忍组、来源迟到时如何处理。这些问题能把受治理的对话层与仅仅包装精美的文本界面区分开。它们也避免了一个常见误区：只按语言质量评估助手。语言质量固然重要，却无法告诉你一个数字能否在会议上站得住。一次简短的新鲜度演示，比长时间的提示词演示更有说明力。让平台用一个故意过期的来源作答，观察它是否标注缺口。这个回应，比任何连接器清单都更能说明运营就绪程度。",
+            "从小的范围开始。选择一个时间影响明显可见的决策组，写一份一页纸契约，运行一个复核周期。收集规则被遵守的答案，也收集未被遵守的答案。后者通常更有教育意义，因为它显示难点究竟在数据、在定义，还是在助手行为上。一个组的规则跑通之后，再扩展到下一个组，而不是第一天就追求企业级统一标准。新鲜度契约不是发布后即可遗忘的文档，它是数据拥有者与决策者之间的工作约定，每当有答案受到质疑，它就兑现一次价值。"
+          ],
+          "bullets": [],
+          "steps": [],
+          "table": null
+        }
+      ],
+      "flow": {
+        "title": "从来源清单到可执行的新鲜度",
+        "steps": [
+          {
+            "name": "列名",
+            "text": "列出每个答案背后的来源，以及该答案支持的决策组。"
+          },
+          {
+            "name": "定时",
+            "text": "记录每个数字能够暴露的事件时间、刷新时间与作答时间。"
+          },
+          {
+            "name": "约定",
+            "text": "为每个决策组约定延迟容忍度与迟到数据处理行为。"
+          },
+          {
+            "name": "呈现",
+            "text": "在数字旁显示截至边界，并存储完整细节供复核。"
+          },
+          {
+            "name": "复核",
+            "text": "按作答时的来源状态抽样检查答案，并更新契约。"
+          }
+        ]
+      },
+      "bar": {
+        "title": "新鲜度契约投入的示意分布",
+        "unit": "%",
+        "rows": [
+          {
+            "label": "来源梳理",
+            "value": 30
+          },
+          {
+            "label": "容忍度设计",
+            "value": 25
+          },
+          {
+            "label": "答案呈现",
+            "value": 25
+          },
+          {
+            "label": "例外复核",
+            "value": 20
+          }
+        ]
+      },
+      "matrix": {
+        "title": "决策组及其新鲜度规则",
+        "head": [
+          "决策组",
+          "可接受最大时间差",
+          "迟到处理行为"
+        ],
+        "rows": [
+          [
+            "例行报告",
+            "最近一次完成的日度刷新",
+            "回答并附带截至说明"
+          ],
+          [
+            "客户承诺",
+            "当天已核验的数据流",
+            "拒绝并指向实时来源"
+          ],
+          [
+            "规划复盘",
+            "约定的周度定义窗口",
+            "回答并说明时间边界"
+          ],
+          [
+            "受监管摘要",
+            "仅限已批准快照",
+            "暂停并通知责任人"
+          ]
+        ]
+      },
+      "donut": {
+        "title": "新鲜度契约文件包的示意构成",
+        "slices": [
+          {
+            "label": "来源清单",
+            "value": 30
+          },
+          {
+            "label": "容忍度规则",
+            "value": 25
+          },
+          {
+            "label": "截至呈现",
+            "value": 25
+          },
+          {
+            "label": "例外路径",
+            "value": 20
+          }
+        ]
+      },
+      "trend": {
+        "title": "带可见截至边界的 AI 答案占比示意，2023 至 2026",
+        "labels": [
+          "2023",
+          "2024",
+          "2025",
+          "2026"
+        ],
+        "values": [
+          18,
+          32,
+          49,
+          68
+        ]
+      },
+      "roadmap": {
+        "title": "让新鲜度契约落地的三个阶段",
+        "phases": [
+          {
+            "period": "第一周",
+            "title": "梳理来源",
+            "desc": "列出一个决策组背后的来源，并记录它们真实的刷新行为。"
+          },
+          {
+            "period": "第二至第三周",
+            "title": "约定规则",
+            "desc": "设定容忍度、可见的截至形式，以及来源迟到时的处理方式。"
+          },
+          {
+            "period": "首个复核周期",
+            "title": "检验并扩展",
+            "desc": "按作答时的来源状态抽样检查答案，再进入下一个决策组。"
+          }
+        ]
+      },
+      "faq": [
+        {
+          "q": "什么是截至边界？",
+          "a": "它是答案背后的数据所反映的时间点，既不是提问时间，也不是页面绘制时间。把它显示在数字旁边，用户才能判断答案是否适合眼前的决策。完整技术细节应被存储，以便复核者在日后重建当时的答案。缺少这一行，答案的时间口径就只能靠猜测。"
+        },
+        {
+          "q": "为什么不能对所有来源用一个规则？",
+          "a": "因为不同决策能容忍的延迟不同。周度数字对规划完全够用，对客户承诺却完全不合适。单一系统级规则要么对部分用户过严，要么对另一部分过松。应按决策组写规则，让同一个来源在不同场景下采取不同行为，这样既保持一致性又照顾实际需要。"
+        },
+        {
+          "q": "数据迟到时助手应该怎么做？",
+          "a": "遵循事先为该决策组约定的行为。通常是标注缺口、给出带截至边界的最后一个有效值，或拒绝并指向替代来源。回应应一贯且具体，写明是哪个来源、最近一次成功刷新在何时，让用户自行决定继续还是等待，而不是给出泛泛的警告。"
+        },
+        {
+          "q": "新鲜度契约是否需要新技术？",
+          "a": "未必。大部分工作是关于来源、决策组与行为的一份约定，记录在所有相关团队都能看到的地方。平台需要能暴露刷新元数据并稳定应用规则；若做不到，这本身就是评估中很有价值的发现，而不是跳过契约的理由。先把规则写清，技术缺口才会显现。"
+        },
+        {
+          "q": "契约应该多久复核一次？",
+          "a": "至少每个复核周期一次，来源发生变化时也要复核。迁移或新的上游数据流会改变正常刷新波动，使原本合理的门槛变得嘈杂或过于宽松。复核应保持简短：抽样检查答案、确认截至边界与行为是否出现，并记录例外。这些例外就是下一周期的议程。"
+        }
+      ],
+      "category": "Data Governance",
+      "keywords": [
+        "数据新鲜度",
+        "截至边界",
+        "AI 答案治理",
+        "延迟容忍度",
+        "迟到数据",
+        "来源元数据",
+        "答案复核",
+        "对话式 BI"
+      ]
+    }
+  }
+}

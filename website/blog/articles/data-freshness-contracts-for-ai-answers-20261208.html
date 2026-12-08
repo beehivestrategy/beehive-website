@@ -1,0 +1,454 @@
+<!DOCTYPE html>
+<html lang="en">
+<head>
+<meta charset="utf-8">
+<meta name="beehive-slot" content="S2">
+<meta name="beehive-pillar" content="P07">
+<meta name="viewport" content="width=device-width, initial-scale=1">
+<title>Data Freshness Contracts for AI Answers | Beehive Strategy</title>
+<link rel="stylesheet" href="/css/accenture.css?v=20261118.06">
+<link rel="stylesheet" href="/css/legacy-bridge.css?v=20261120.03">
+<link rel="stylesheet" href="/css/article-layout.css?v=20261207.01">
+<meta name="description" content="An AI answer is only as current as the contract behind its sources. Define as-of times, refresh cadence, lag tolerance and late-data behaviour before use.">
+<link rel="canonical" href="https://www.beehivestrategy.com/blog/articles/data-freshness-contracts-for-ai-answers-20261208">
+<link rel="alternate" hreflang="en" href="https://www.beehivestrategy.com/blog/articles/data-freshness-contracts-for-ai-answers-20261208">
+<link rel="alternate" hreflang="zh-cn" href="https://www.beehivestrategy.com/zh-cn/blog/articles/data-freshness-contracts-for-ai-answers-20261208">
+<link rel="alternate" hreflang="zh-hk" href="https://www.beehivestrategy.com/zh-hk/blog/articles/data-freshness-contracts-for-ai-answers-20261208">
+<link rel="alternate" hreflang="x-default" href="https://www.beehivestrategy.com/blog/articles/data-freshness-contracts-for-ai-answers-20261208">
+<meta property="og:type" content="article">
+<meta property="og:title" content="Data Freshness Contracts for AI Answers">
+<meta property="og:description" content="An AI answer is only as current as the contract behind its sources. Define as-of times, refresh cadence, lag tolerance and late-data behaviour before use.">
+<meta property="og:url" content="https://www.beehivestrategy.com/blog/articles/data-freshness-contracts-for-ai-answers-20261208">
+<meta property="og:image" content="https://www.beehivestrategy.com/assets/blog/social/en/data-freshness-contracts-for-ai-answers-20261208.jpg?v=20261207.01">
+<meta name="twitter:card" content="summary_large_image">
+<meta name="twitter:title" content="Data Freshness Contracts for AI Answers">
+<meta name="twitter:description" content="An AI answer is only as current as the contract behind its sources. Define as-of times, refresh cadence, lag tolerance and late-data behaviour before use.">
+<meta name="twitter:image" content="https://www.beehivestrategy.com/assets/blog/social/en/data-freshness-contracts-for-ai-answers-20261208.jpg?v=20261207.01">
+<meta property="article:author" content="Beehive Strategy">
+<meta property="article:published_time" content="2026-12-08">
+<meta property="article:section" content="Data Governance">
+<meta property="article:modified_time" content="2026-12-08">
+<meta name="keywords" content="data freshness, as-of boundary, AI answer governance, lag tolerance, late data, source metadata, answer review, conversational BI">
+<script type="application/ld+json">{"@context": "https://schema.org", "@graph": [{"@type": "Article", "headline": "Data Freshness Contracts for AI Answers", "description": "An AI answer is only as current as the contract behind its sources. Define as-of times, refresh cadence, lag tolerance and late-data behaviour before use.", "articleSection": "Data Governance", "mainEntityOfPage": "https://www.beehivestrategy.com/blog/articles/data-freshness-contracts-for-ai-answers-20261208", "author": {"@type": "Organization", "name": "Beehive Strategy", "url": "https://www.beehivestrategy.com"}, "publisher": {"@type": "Organization", "name": "Beehive Strategy", "url": "https://www.beehivestrategy.com"}, "image": "https://www.beehivestrategy.com/assets/blog/social/en/data-freshness-contracts-for-ai-answers-20261208.jpg?v=20261207.01", "datePublished": "2026-12-08", "dateModified": "2026-12-08", "inLanguage": "en", "wordCount": 2352}, {"@type": "BreadcrumbList", "itemListElement": [{"@type": "ListItem", "position": 1, "name": "Home", "item": "https://www.beehivestrategy.com/"}, {"@type": "ListItem", "position": 2, "name": "Insights", "item": "https://www.beehivestrategy.com/blog"}, {"@type": "ListItem", "position": 3, "name": "Data Freshness Contracts for AI Answers", "item": "https://www.beehivestrategy.com/blog/articles/data-freshness-contracts-for-ai-answers-20261208"}]}, {"@type": "HowTo", "name": "From source list to enforced freshness", "description": "A data freshness contract states how current the information behind an AI answer must be and what happens when it is not. It names each source, its refresh cadence, the as-of time shown with the answer, and the tolerance for delay by decision type. Without that contract, a dashboard figure and an assistant answer can both be accurate in form while disagreeing about time. A useful contract is short and operational. It distinguishes figures that must be same day from those that tolerate a weekly lag, and it says what the assistant should do when a source is late: label the gap, offer the last good value or decline.", "step": [{"@type": "HowToStep", "position": 1, "name": "Name", "text": "List the sources behind each answer and the decision group each answer supports."}, {"@type": "HowToStep", "position": 2, "name": "Time", "text": "Record the event time, refresh time and answer time that every figure can expose."}, {"@type": "HowToStep", "position": 3, "name": "Set", "text": "Agree the lag tolerance and late-data behaviour for each decision group."}, {"@type": "HowToStep", "position": 4, "name": "Surface", "text": "Show the as-of boundary beside the figure and store the full detail for review."}, {"@type": "HowToStep", "position": 5, "name": "Review", "text": "Sample answers against the source state at answer time and update the contract."}]}, {"@type": "FAQPage", "mainEntity": [{"@type": "Question", "name": "What is an as-of boundary?", "acceptedAnswer": {"@type": "Answer", "text": "It is the point in time that the data behind an answer reflects. It is not the time the question was asked and not the time the page was drawn. Showing it beside the figure lets a user judge whether the answer fits the decision. The full technical detail should be stored so a reviewer can reconstruct the answer later."}}, {"@type": "Question", "name": "Why not use one freshness rule for every source?", "acceptedAnswer": {"@type": "Answer", "text": "Because different decisions tolerate different delays. A weekly figure can be entirely adequate for planning and wholly unsuitable for a customer commitment. A single system-level rule will either be too strict for some users or too loose for others. Write the rule against the decision group and let the same source serve several groups with different behaviour."}}, {"@type": "Question", "name": "What should the assistant do when data is late?", "acceptedAnswer": {"@type": "Answer", "text": "Follow the behaviour agreed in advance for that decision group. Usually that means labelling the gap, offering the last good value with its as-of boundary, or declining and pointing to an alternative. The response should be consistent and specific, naming the source and the last successful refresh so the user can decide whether to proceed or wait."}}, {"@type": "Question", "name": "Does a freshness contract require new technology?", "acceptedAnswer": {"@type": "Answer", "text": "Not necessarily. Most of the work is an agreement about sources, decision groups and behaviour, recorded where both business and technical teams can see it. The platform must be able to expose refresh metadata and apply the rule consistently. If it cannot, that is a useful finding during evaluation rather than a reason to skip the contract."}}, {"@type": "Question", "name": "How often should the contract be reviewed?", "acceptedAnswer": {"@type": "Answer", "text": "At least once each review cycle, and whenever a source changes. A migration or a new upstream feed can alter normal refresh variance, making a once-sensible threshold noisy or permissive. Keep the review short: sample answers, check whether the as-of boundary and behaviour were present, and record the exceptions. The exceptions are the agenda for the next cycle."}}]}]}</script>
+<link rel="icon" type="image/png" sizes="32x32" href="/assets/images/favicon-32x32.png?v=20261204.02">
+<link rel="icon" type="image/png" sizes="16x16" href="/assets/images/favicon-16x16.png?v=20261204.02">
+<link rel="icon" type="image/svg+xml" href="/favicon.svg?v=20261204.02">
+</head>
+
+<noscript><iframe src="https://www.googletagmanager.com/ns.html?id=GTM-MFSTHW7" height="0" width="0" style="display:none;visibility:hidden"></iframe></noscript>
+<div class="reading-progress" id="readingProgress" aria-hidden="true"></div>
+
+<div id="scroll-progress" class="scroll-progress" role="presentation"></div>
+<div id="scroll-progress" class="scroll-progress" role="presentation"></div>
+<div id="scroll-progress" class="scroll-progress" role="presentation"></div>
+<header class="header" id="header" role="banner">
+    <div class="header-inner">
+      <a href="/" class="logo" aria-label="Beehive Strategy Home">
+        <img src="/assets/images/beehive-logo.png" alt="Beehive Strategy Logo" width="144" height="36" loading="eager">
+      </a>
+      <nav class="nav-desktop" role="navigation" aria-label="Main navigation">
+        <div class="nav-item-dropdown">
+          <a href="/what-we-do" class="nav-link" aria-haspopup="true" aria-expanded="false">What we do <svg class="nav-chevron" viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="2"><polyline points="6 9 12 15 18 9"/></svg></a>
+          <div class="nav-dropdown nav-dropdown--md" style="min-width: 780px; max-width: 92vw;">
+            <div class="nav-dropdown-grid" style="grid-template-columns: repeat(3, minmax(0, 1fr)); gap: 22px;">
+              <div class="nav-dropdown-group">
+                <div class="nav-dropdown-group-label">Start here</div>
+                <a href="/services" class="nav-dropdown-link">
+                  <span class="dropdown-title"><svg class="nav-icon" viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="2"><rect x="3" y="3" width="7" height="7" rx="1"/><rect x="14" y="3" width="7" height="7" rx="1"/><rect x="3" y="14" width="7" height="7" rx="1"/><rect x="14" y="14" width="7" height="7" rx="1"/></svg>All services</span>
+                  <span class="dropdown-subtitle">Every engagement we offer</span>
+                </a>
+                <a href="/training" class="nav-dropdown-link">
+                  <span class="dropdown-title"><svg class="nav-icon" viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="2"><path d="M22 10L12 5 2 10l10 5 10-5z"/><path d="M6 12v5c0 1 3 3 6 3s6-2 6-3v-5"/></svg>Training</span>
+                  <span class="dropdown-subtitle">Formats and depth, described up front</span>
+                </a>
+              </div>
+              <div class="nav-dropdown-group">
+                <div class="nav-dropdown-group-label">What we build</div>
+                <a href="/conversational-ai" class="nav-dropdown-link">
+                  <span class="dropdown-title"><svg class="nav-icon" viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="2"><path d="M21 11.5a8.38 8.38 0 01-.9 3.8 8.5 8.5 0 01-7.6 4.7 8.38 8.38 0 01-3.8-.9L3 21l1.9-5.7a8.38 8.38 0 01-.9-3.8 8.5 8.5 0 014.7-7.6 8.38 8.38 0 013.8-.9h.5a8.48 8.48 0 018 8v.5z"/></svg>Conversational AI</span>
+                  <span class="dropdown-subtitle">Ask a question, see the answer and the evidence</span>
+                </a>
+                <a href="/agentic-tools" class="nav-dropdown-link">
+                  <span class="dropdown-title"><svg class="nav-icon" viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="2"><rect x="4" y="4" width="16" height="16" rx="3"/><path d="M9 9h6v6H9z"/></svg>Agentic Tools</span>
+                  <span class="dropdown-subtitle">Deploy and govern agentic AI</span>
+                </a>
+              </div>
+              <div class="nav-dropdown-group">
+                <div class="nav-dropdown-group-label">How we deliver</div>
+                <a href="/aifde" class="nav-dropdown-link">
+                  <span class="dropdown-title"><svg class="nav-icon" viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="2"><path d="M12 2v20M2 12h20"/></svg>Forward Deployed Engineering</span>
+                  <span class="dropdown-subtitle">IM-native deployment, embedded</span>
+                </a>
+                <a href="/how-we-work" class="nav-dropdown-link">
+                  <span class="dropdown-title"><svg class="nav-icon" viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="2"><polyline points="20 6 9 17 4 12"/></svg>How we work</span>
+                  <span class="dropdown-subtitle">Fixed scope, two weeks, then you own it</span>
+                </a>
+              </div>
+            </div>
+          </div>
+        </div>
+        <div class="nav-item-dropdown">
+          <a href="/proof" class="nav-link" aria-haspopup="true" aria-expanded="false">Our work <svg class="nav-chevron" viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="2"><polyline points="6 9 12 15 18 9"/></svg></a>
+          <div class="nav-dropdown nav-dropdown--sm">
+            <div class="nav-dropdown-grid cols-1">
+              <div class="nav-dropdown-group">
+                <div class="nav-dropdown-group-label">What we deliver</div>
+                <a href="/proof" class="nav-dropdown-link">
+                  <span class="dropdown-title"><svg class="nav-icon" viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="2"><polyline points="20 6 9 17 4 12"/></svg>What you receive</span>
+                  <span class="dropdown-subtitle">Deliverables, handover and systems already live</span>
+                </a>
+                <a href="/case-studies" class="nav-dropdown-link">
+                  <span class="dropdown-title"><svg class="nav-icon" viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="2"><path d="M14 2H6a2 2 0 00-2 2v16a2 2 0 002 2h12a2 2 0 002-2V8z"/><polyline points="14 2 14 8 20 8"/></svg>Delivery in practice</span>
+                  <span class="dropdown-subtitle">Four situations, with the deliverables for each</span>
+                </a>
+                <a href="/industries" class="nav-dropdown-link">
+                  <span class="dropdown-title"><svg class="nav-icon" viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="2"><circle cx="12" cy="12" r="10"/><path d="M2 12h20M12 2a15.3 15.3 0 014 10 15.3 15.3 0 01-4 10 15.3 15.3 0 014-10z"/></svg>Industries</span>
+                  <span class="dropdown-subtitle">Sector-specific starting points</span>
+                </a>
+              </div>
+            </div>
+          </div>
+        </div>
+        <div class="nav-item-dropdown">
+          <a href="/blog" class="nav-link" aria-haspopup="true" aria-expanded="false">Insights <svg class="nav-chevron" viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="2"><polyline points="6 9 12 15 18 9"/></svg></a>
+          <div class="nav-dropdown nav-dropdown--sm">
+            <div class="nav-dropdown-grid cols-1">
+              <div class="nav-dropdown-group">
+                <div class="nav-dropdown-group-label">Read</div>
+                <a href="/blog" class="nav-dropdown-link">
+                  <span class="dropdown-title"><svg class="nav-icon" viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="2"><path d="M5 4h14v16H5z"/><path d="M8 8h8M8 12h8M8 16h5"/></svg>Blog</span>
+                  <span class="dropdown-subtitle">Weekly signals on applied AI</span>
+                </a>
+                <a href="/guides" class="nav-dropdown-link">
+                  <span class="dropdown-title"><svg class="nav-icon" viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="2"><path d="M5 4h14v16H5z"/><path d="M8 8h8M8 12h8M8 16h5"/></svg>Guides</span>
+                  <span class="dropdown-subtitle">Long-form how-to</span>
+                </a>
+                <a href="/news" class="nav-dropdown-link">
+                  <span class="dropdown-title"><svg class="nav-icon" viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="2"><path d="M5 4h14v16H5z"/><path d="M8 8h8M8 12h8M8 16h5"/></svg>News</span>
+                  <span class="dropdown-subtitle">What we shipped</span>
+                </a>
+              </div>
+            </div>
+          </div>
+        </div>
+        <div class="nav-item-dropdown">
+          <a href="/about" class="nav-link" aria-haspopup="true" aria-expanded="false">About <svg class="nav-chevron" viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="2"><polyline points="6 9 12 15 18 9"/></svg></a>
+          <div class="nav-dropdown nav-dropdown--sm nav-dropdown--right">
+            <div class="nav-dropdown-grid cols-1">
+              <div class="nav-dropdown-group">
+                <div class="nav-dropdown-group-label">Company</div>
+                <a href="/about" class="nav-dropdown-link">
+                  <span class="dropdown-title"><svg class="nav-icon" viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="2"><circle cx="12" cy="12" r="10"/><path d="M12 16v-4M12 8h.01"/></svg>About us</span>
+                  <span class="dropdown-subtitle">Hong Kong, serving APAC</span>
+                </a>
+                <a href="/partners" class="nav-dropdown-link">
+                  <span class="dropdown-title"><svg class="nav-icon" viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="2"><path d="M17 21v-2a4 4 0 00-4-4H5a4 4 0 00-4 4v2"/><circle cx="9" cy="7" r="4"/></svg>Partners</span>
+                  <span class="dropdown-subtitle">Who we build alongside</span>
+                </a>
+                <a href="/credentials" class="nav-dropdown-link">
+                  <span class="dropdown-title"><svg class="nav-icon" viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="2"><path d="M12 22s8-4 8-10V5l-8-3-8 3v7c0 6 8 10 8 10z"/></svg>Credentials</span>
+                  <span class="dropdown-subtitle">What we are qualified to do</span>
+                </a>
+                <a href="/security" class="nav-dropdown-link">
+                  <span class="dropdown-title"><svg class="nav-icon" viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="2"><rect x="3" y="11" width="18" height="11" rx="2"/><path d="M7 11V7a5 5 0 0110 0v4"/></svg>Security</span>
+                  <span class="dropdown-subtitle">How your data is held</span>
+                </a>
+              </div>
+            </div>
+          </div>
+        </div>
+        <a href="/contact" class="nav-link">Contact</a>
+      </nav>
+      <div class="nav-cta">
+        <div class="lang-switcher" id="lang-switcher">
+        <button class="lang-switcher-btn" id="lang-switcher-btn" aria-label="Switch language" aria-expanded="false">
+          <svg class="globe-icon" viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="2"><circle cx="12" cy="12" r="10"/><path d="M2 12h20M12 2a15.3 15.3 0 014 10 15.3 15.3 0 01-4 10 15.3 15.3 0 01-4-10 15.3 15.3 0 014-10z"/></svg>
+          <span id="current-lang-label">EN</span>
+          <svg class="chevron-icon" viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="2"><polyline points="6 9 12 15 18 9"/></svg>
+        </button>
+        <div class="lang-switcher-dropdown" role="menu">
+          <a href="/blog/articles/ai-roi-measurement-framework-enterprise-2026" role="menuitem" class="active" data-lang="en"><span>English</span><span class="lang-code">EN</span></a>
+          <a href="/zh-cn/blog/articles/ai-roi-measurement-framework-enterprise-2026" role="menuitem" data-lang="zh-cn"><span>简体中文</span><span class="lang-code">简</span></a>
+          <a href="/zh-hk/blog/articles/ai-roi-measurement-framework-enterprise-2026" role="menuitem" data-lang="zh-hk"><span>繁體中文</span><span class="lang-code">繁</span></a>
+        </div>
+        </div>
+        <a href="/readiness" class="btn btn-primary">Free audit</a>
+      </div>
+      <div class="nav-mobile">
+        <button class="hamburger" id="hamburger" aria-label="Toggle menu" aria-expanded="false" aria-controls="mobile-menu">
+          <span></span><span></span><span></span>
+        </button>
+      </div>
+    </div>
+  </header>
+
+
+<div class="mobile-menu" id="mobile-menu" aria-hidden="true">
+  <div class="mobile-submenu">
+    <button class="mobile-submenu-toggle" aria-expanded="false">What we do <svg class="nav-chevron" viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="2"><polyline points="6 9 12 15 18 9"/></svg></button>
+      <div class="mobile-submenu-links">
+        <div class="mobile-submenu-group">
+          <div class="mobile-submenu-group-label">Start here</div>
+          <div class="mobile-submenu-group-links">
+            <a href="/services">All services<span class="dropdown-subtitle">Every engagement we offer</span></a>
+            <a href="/training">Training<span class="dropdown-subtitle">Formats and depth, described up front</span></a>
+          </div>
+        </div>
+        <div class="mobile-submenu-group">
+          <div class="mobile-submenu-group-label">What we build</div>
+          <div class="mobile-submenu-group-links">
+            <a href="/conversational-ai">Conversational AI<span class="dropdown-subtitle">Ask a question, see the answer and the evidence</span></a>
+            <a href="/agentic-tools">Agentic Tools<span class="dropdown-subtitle">Deploy and govern agentic AI</span></a>
+          </div>
+        </div>
+        <div class="mobile-submenu-group">
+          <div class="mobile-submenu-group-label">How we deliver</div>
+          <div class="mobile-submenu-group-links">
+            <a href="/aifde">Forward Deployed Engineering<span class="dropdown-subtitle">IM-native deployment, embedded</span></a>
+            <a href="/how-we-work">How we work<span class="dropdown-subtitle">Fixed scope, two weeks, then you own it</span></a>
+          </div>
+        </div>
+      </div>
+  </div>
+  <div class="mobile-submenu">
+    <button class="mobile-submenu-toggle" aria-expanded="false">Our work <svg class="nav-chevron" viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="2"><polyline points="6 9 12 15 18 9"/></svg></button>
+      <div class="mobile-submenu-links">
+      <div class="mobile-submenu-group">
+        <div class="mobile-submenu-group-label">What we deliver</div>
+        <div class="mobile-submenu-group-links">
+          <a href="/proof">What you receive<span class="dropdown-subtitle">Deliverables, handover and systems already live</span></a>
+          <a href="/case-studies">Delivery in practice<span class="dropdown-subtitle">Four situations, with the deliverables for each</span></a>
+          <a href="/industries">Industries<span class="dropdown-subtitle">Sector-specific starting points</span></a>
+        </div>
+      </div>
+    </div>
+  </div>
+  <div class="mobile-submenu">
+    <button class="mobile-submenu-toggle" aria-expanded="false">Insights <svg class="nav-chevron" viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="2"><polyline points="6 9 12 15 18 9"/></svg></button>
+      <div class="mobile-submenu-links">
+      <div class="mobile-submenu-group">
+        <div class="mobile-submenu-group-label">Read</div>
+        <div class="mobile-submenu-group-links">
+          <a href="/blog">Blog<span class="dropdown-subtitle">Weekly signals on applied AI</span></a>
+          <a href="/guides">Guides<span class="dropdown-subtitle">Long-form how-to</span></a>
+          <a href="/news">News<span class="dropdown-subtitle">What we shipped</span></a>
+        </div>
+      </div>
+    </div>
+  </div>
+  <div class="mobile-submenu">
+    <button class="mobile-submenu-toggle" aria-expanded="false">About <svg class="nav-chevron" viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="2"><polyline points="6 9 12 15 18 9"/></svg></button>
+      <div class="mobile-submenu-links">
+      <div class="mobile-submenu-group">
+        <div class="mobile-submenu-group-label">Company</div>
+        <div class="mobile-submenu-group-links">
+          <a href="/about">About us<span class="dropdown-subtitle">Hong Kong, serving APAC</span></a>
+          <a href="/partners">Partners<span class="dropdown-subtitle">Who we build alongside</span></a>
+          <a href="/credentials">Credentials<span class="dropdown-subtitle">What we are qualified to do</span></a>
+          <a href="/security">Security<span class="dropdown-subtitle">How your data is held</span></a>
+        </div>
+      </div>
+    </div>
+  </div>
+  <a href="/contact">Contact</a>
+  <div class="mobile-lang-switcher">
+    <a href="/blog/articles/ai-roi-measurement-framework-enterprise-2026" data-lang="en" class="active">English</a>
+    <a href="/zh-cn/blog/articles/ai-roi-measurement-framework-enterprise-2026" data-lang="zh-cn">简体中文</a>
+    <a href="/zh-hk/blog/articles/ai-roi-measurement-framework-enterprise-2026" data-lang="zh-hk">繁體中文</a>
+  </div>
+  <a href="/readiness" class="btn btn-primary btn-lg">Free audit</a>
+  </div>
+
+
+
+
+
+<main role="main" class="ar-page">
+  <div class="ar-wrap">
+    <nav class="ar-eyebrow" aria-label="Section"><a href="/blog">Insights</a><span class="ar-sep">/</span><span>Data Governance</span></nav>
+    <header class="ar-masthead">
+      <span class="ar-kicker">P07 Data governance, currency before confidence</span>
+      <h1 class="ar-title">Data Freshness Contracts for AI Answers</h1>
+      <div class="ar-meta"><span class="ar-avatar">BS</span><span class="ar-author">Beehive Strategy</span>
+        <span class="ar-dot">·</span><time datetime="2026-12-08">8 Dec 2026</time>
+        <span class="ar-dot">·</span><span>2,352 words</span>
+        <span class="ar-dot">·</span><span>11 min read</span></div>
+      <div class="ar-share" aria-label="Share"><a id="share-linkedin" href="#" aria-label="Share on LinkedIn" title="Share on LinkedIn"><svg viewBox="0 0 24 24" aria-hidden="true" focusable="false"><path fill="currentColor" d="M4.5 8.8h3.1V20H4.5zM6 3.6a1.8 1.8 0 1 1 0 3.6 1.8 1.8 0 0 1 0-3.6zM10.2 8.8h3v1.5c.5-.9 1.6-1.7 3.2-1.7 2.4 0 3.6 1.6 3.6 4.3V20h-3.1v-6.4c0-1.3-.5-2-1.6-2-1.1 0-1.8.7-1.8 2V20h-3.1z"/></svg></a><a id="share-x" href="#" aria-label="Share on X" title="Share on X"><svg viewBox="0 0 24 24" aria-hidden="true" focusable="false"><path fill="currentColor" d="M4 3.5h4.1l4.2 5.7 4.8-5.7H20l-6.4 7.5L20.5 20h-4.1l-4.6-6.2L6.6 20H4l7-8.2z"/></svg></a><a id="share-whatsapp" href="#" aria-label="Share on WhatsApp" title="Share on WhatsApp"><svg viewBox="0 0 24 24" aria-hidden="true" focusable="false"><path fill="currentColor" d="M12 3a8.7 8.7 0 0 0-7.5 13.1L3.2 21l5-1.3A8.7 8.7 0 1 0 12 3zm0 1.9a6.8 6.8 0 0 1 0 13.6 6.8 6.8 0 0 1-3.5-1l-.5-.3-2.1.6.6-2-.3-.5A6.8 6.8 0 0 1 12 4.9z"/><path fill="currentColor" d="M9.1 7.9c.2-.4.4-.4.6-.4h.5c.2 0 .4 0 .6.4l.7 1.6c.1.2 0 .4-.1.5l-.5.6c-.1.1-.2.3-.1.5.3.6 1.3 1.7 2.3 2.2.2.1.4.1.5 0l.5-.5c.1-.2.3-.2.5-.1l1.5.7c.2.1.3.3.3.5s-.1 1.2-.6 1.6c-.5.5-1.2.8-2 .7-1.5-.2-3.4-1.2-4.7-2.7-1.1-1.3-1.9-3-2-4.2 0-.6.1-1.1.5-1.4z"/></svg></a><a id="share-facebook" href="#" aria-label="Share on Facebook" title="Share on Facebook"><svg viewBox="0 0 24 24" aria-hidden="true" focusable="false"><path fill="currentColor" d="M14.2 20v-7h2.4l.4-2.8h-2.8V8.4c0-.8.2-1.4 1.4-1.4h1.5V4.5c-.3 0-1.2-.1-2.2-.1-2.2 0-3.7 1.3-3.7 3.8v2.1H8.7V13h2.5v7z"/></svg></a><button id="share-copy" type="button" data-copy-msg="Link copied to clipboard!" aria-label="Copy link" title="Copy link"><svg viewBox="0 0 24 24" aria-hidden="true" focusable="false"><path fill="none" stroke="currentColor" stroke-width="1.8" stroke-linecap="round" d="M10.6 13.4a4 4 0 0 0 5.7 0l2.1-2.1a4 4 0 0 0-5.7-5.7l-1.2 1.2"/><path fill="none" stroke="currentColor" stroke-width="1.8" stroke-linecap="round" d="M13.4 10.6a4 4 0 0 0-5.7 0l-2.1 2.1a4 4 0 0 0 5.7 5.7l1.2-1.2"/></svg></button></div>
+    </header>
+    <div class="ar-grid">
+      <aside class="ar-rail">
+        <nav class="ar-toc" aria-label="In this article"><span class="ar-toc-label">In this article</span>
+          <a href="#freshness-is-a-contract-not-a-displayed-timestamp"><span>01</span>Freshness is a contract, not a displayed timestamp</a>
+          <a href="#declare-the-as-of-boundary-for-every-answer"><span>02</span>Declare the as-of boundary for every answer</a>
+          <a href="#set-lag-tolerance-by-decision-not-by-system"><span>03</span>Set lag tolerance by decision, not by system</a>
+          <a href="#what-the-assistant-should-do-when-a-source-is-late"><span>04</span>What the assistant should do when a source is late</a>
+          <a href="#how-freshness-contracts-change-review-and-procurement"><span>05</span>How freshness contracts change review and procurement</a>
+        </nav>
+        <a class="ar-rail-cta" href="/readiness">Not sure where you stand? Measure your AI readiness in 5 minutes →</a>
+      </aside>
+      <article class="ar-body">
+
+<div class="ar-answer"><span class="ar-answer-tag">In short · answer first</span><p>A data freshness contract states how current the information behind an AI answer must be and what happens when it is not. It names each source, its refresh cadence, the as-of time shown with the answer, and the tolerance for delay by decision type. Without that contract, a dashboard figure and an assistant answer can both be accurate in form while disagreeing about time. A useful contract is short and operational. It distinguishes figures that must be same day from those that tolerate a weekly lag, and it says what the assistant should do when a source is late: label the gap, offer the last good value or decline.</p></div>
+
+<div class="ar-takeaways"><span class="ar-takeaways-tag">Key takeaways</span><ul>
+    <li>State the as-of time beside every answer so users can judge whether the figure fits the decision in front of them.</li>
+    <li>Set lag tolerance by decision, not by system, because a weekly figure can be fresh enough for planning and too late for operations.</li>
+    <li>Give the assistant an explicit late-data behaviour: label the gap, show the last good value or refuse to answer.</li>
+    <li>Review freshness exceptions monthly and treat repeated lateness as a source problem inside the pipeline rather than a prompt problem.</li>
+  </ul></div>
+<figure class="ar-figure"><img src="/assets/blog/svg/en/data-freshness-contracts-for-ai-answers-20261208.svg?v=20261207.01" alt="From source list to enforced freshness" loading="lazy"><figcaption>Content diagram derived from the workflow described in this article.</figcaption></figure>
+
+<section class="ar-visual" id="workflow" aria-label="Workflow · Process chart"><div class="ar-visual-hd"><span>Workflow · Process chart</span><h3>From source list to enforced freshness</h3></div><div class="ar-visual-bd"><div class="ar-flow">
+      <div class="ar-flow-step"><b>01 / STEP</b><strong>Name</strong><p>List the sources behind each answer and the decision group each answer supports.</p></div>
+      <div class="ar-flow-step"><b>02 / STEP</b><strong>Time</strong><p>Record the event time, refresh time and answer time that every figure can expose.</p></div>
+      <div class="ar-flow-step"><b>03 / STEP</b><strong>Set</strong><p>Agree the lag tolerance and late-data behaviour for each decision group.</p></div>
+      <div class="ar-flow-step"><b>04 / STEP</b><strong>Surface</strong><p>Show the as-of boundary beside the figure and store the full detail for review.</p></div>
+      <div class="ar-flow-step"><b>05 / STEP</b><strong>Review</strong><p>Sample answers against the source state at answer time and update the contract.</p></div>
+    </div></div></section>
+
+<h2 id="freshness-is-a-contract-not-a-displayed-timestamp">Freshness is a contract, not a displayed timestamp</h2>
+<p>A timestamp on a screen is not a freshness contract. It tells a user when a page was built or when a query completed, not when the underlying transaction happened. A freshness contract separates them explicitly. It defines the event time of the underlying record, the time the source refreshed, and the time the assistant answered. Event time supports the business narrative, refresh time supports the reliability judgment, and answer time supports the audit trail. When only one timestamp is shown, users fill the gaps with assumptions. Those assumptions are usually generous, which is why an undated answer is riskier than an answer with a visible limitation.</p>
+<p>The contract should be written against decisions rather than dashboards. Start with the questions users ask the assistant and group them by the action that follows. A stock availability question asked before a customer commitment needs a different freshness standard from a quarterly trend question asked in a planning meeting. This is not a technical inventory exercise; it is a negotiation between the data owner and the decision owner. The output is a short table that anyone can read: source, cadence, as-of rule and late-data behaviour. That table becomes the reference point for both the assistant and the reviewer.</p>
+<p>Freshness contracts also resolve a subtle problem in conversational interfaces. A chat answer looks immediate, so users assume the information is immediate too. A contract makes the promise explicit and bounded. It tells the user which parts of the answer are current, which parts are based on the last completed refresh, and which parts are calculated from a definition that may still be under review. This honesty does not reduce adoption. In practice, users prefer a bounded answer they can defend in a meeting to a fluent answer that collapses under the first follow-up question. The contract is what makes the boundary visible without making the interface unusable.</p>
+
+
+<section class="ar-visual" aria-label="Chart · Illustrative model"><div class="ar-visual-hd"><span>Chart · Illustrative model</span><h3>Illustrative distribution of freshness contract work</h3></div><div class="ar-visual-bd"><p class="ar-visual-note">Illustrative model — replace each value with your own measured baseline before using it in a business case.</p><div class="ar-bars">
+      <div class="ar-bar-row"><span>Source mapping</span><div class="ar-bar-track"><div class="ar-bar-fill" style="width:100%"></div></div><b>30%</b></div>
+      <div class="ar-bar-row"><span>Tolerance design</span><div class="ar-bar-track"><div class="ar-bar-fill" style="width:83%"></div></div><b>25%</b></div>
+      <div class="ar-bar-row"><span>Answer surfacing</span><div class="ar-bar-track"><div class="ar-bar-fill" style="width:83%"></div></div><b>25%</b></div>
+      <div class="ar-bar-row"><span>Exception review</span><div class="ar-bar-track"><div class="ar-bar-fill" style="width:67%"></div></div><b>20%</b></div>
+    </div></div></section>
+<h2 id="declare-the-as-of-boundary-for-every-answer">Declare the as-of boundary for every answer</h2>
+<p>The as-of boundary is the most useful single line in a freshness contract. It answers the question a reviewer always asks: as of when? An answer without that line can be correct today and misleading tomorrow, especially when the user forwards it into a report. The boundary should be generated from source metadata, not typed by the model. If a figure comes from a table refreshed at 02:00, the answer should say that the data reflects the 02:00 refresh, even if the question was asked at 16:00. Users who understand the difference stop treating the assistant as a real-time system and start treating it as a governed one.</p>
+<p>As-of boundaries need a format people can read. A full technical timestamp in the middle of a sentence interrupts the answer and encourages users to skip it. A short phrase placed beside the figure works better, with the full detail available on request. The contract should therefore specify both the visible form and the stored form. The visible form might state the refresh date and the source system. The stored form should hold the exact refresh time, the query that produced the figure and the definition version. Business users need the visible form when they decide whether to act now or wait. Serving both from the same metadata avoids divergence.</p>
+<p>Some answers combine several sources with different as-of times. A margin figure may join yesterday sales with a product master that changed last month. The contract should require the assistant to expose the youngest and oldest boundary in that combination, rather than presenting one convenient time. It is a rule for the cases where the gap could change the decision. A short note saying that one input is refreshed daily and another monthly tells the user where to be careful. Combined answers are where freshness contracts earn their keep, because a single-source answer is easy to reason about and a joined answer rarely is.</p>
+
+<h2 id="set-lag-tolerance-by-decision-not-by-system">Set lag tolerance by decision, not by system</h2>
+<p>Lag tolerance belongs to the decision, not the system. A data platform may refresh nightly, which is adequate for a weekly planning review and inadequate for a same-day customer commitment. If the contract is written at the system level, one threshold is applied to both and one of the two users is badly served. Write it at the decision level instead. For each decision group, state the maximum acceptable age of the underlying data and the consequence of exceeding it. A planning answer may proceed with a note. An operational answer may need to stop and direct the user to a live source. The same source can support both behaviours.</p>
+<p>Tolerance should be expressed in business language. Instead of a service level in minutes, use phrases that match the way work is described: before the morning allocation, after the daily close, within the agreed reporting week. This makes the contract reviewable by the people who own the decision, not only by the engineers who operate the pipeline. A contract written in business language also travels better across teams and jurisdictions. A regional office can tell whether the rule fits its local cut-off time without translating a configuration file.</p>
+<p>Set tolerance with a margin for reality. Every pipeline has a window in which refresh is late but not yet a problem. If the contract sets the threshold at the exact advertised refresh time, the assistant will raise alerts during normal variance and users will learn to ignore them. The buffer should be agreed with the data owner and recorded alongside the threshold. It should also be reviewed when the source changes, because a migration or a new upstream system can alter the normal variance. A rule that was reasonable when written can become noisy or permissive as the data estate evolves.</p>
+
+
+<section class="ar-visual" aria-label="Matrix · Decision aid"><div class="ar-visual-hd"><span>Matrix · Decision aid</span><h3>Decision groups and their freshness rules</h3></div><div class="ar-visual-bd"><table class="ar-matrix"><thead><tr><th>Decision group</th><th>Maximum acceptable age</th><th>Late-data behaviour</th></tr></thead><tbody><tr><td>Routine reporting</td><td>Last completed daily refresh</td><td>Answer with visible as-of note</td></tr>
+<tr><td>Customer commitment</td><td>Same-day verified feed</td><td>Decline and point to live source</td></tr>
+<tr><td>Planning review</td><td>Weekly definition window</td><td>Answer with boundary note</td></tr>
+<tr><td>Regulated summary</td><td>Approved snapshot only</td><td>Pause and notify the owner</td></tr>
+</tbody></table></div></section>
+<h2 id="what-the-assistant-should-do-when-a-source-is-late">What the assistant should do when a source is late</h2>
+<p>Late data is the moment a freshness contract proves its value. Without a rule, the assistant either answers from stale information as though nothing happened, or refuses in a way that gives the user no path forward. A contract should define three behaviours in order: label the gap, offer the last good value with its as-of boundary, or decline and point to an alternative source. Which behaviour applies depends on the decision group and the tolerance already agreed. The important point is that the choice is made in advance by a person, not inferred by a model at the moment of asking.</p>
+<p>The label should be specific enough to be useful: which source is late, what its last successful refresh was, and whether a partial answer is available. A generic warning trains users to scroll past it. A specific label lets a user decide whether to proceed or wait. The assistant should also record the label in the answer log, so that a reviewer can see how often users were warned and whether they acted on the warning. Over time, the log shows which sources cause the most disruption to decisions, which is a stronger basis for investment than anecdotes about a difficult dashboard.</p>
+<p>The freshness contract should therefore define an exception path: who is notified after a defined number of late refreshes, who decides whether a source is retired from the assistant, and how affected answers are marked in hindsight. This path should connect to the same review that owns the decision groups. Otherwise the assistant becomes a place where data problems are hidden behind fluent language. A mature team treats a late source as a service issue with an owner and a resolution date. The assistant simply makes the issue visible at the point where it affects a decision, which is exactly where it should be seen.</p>
+
+<h2 id="how-freshness-contracts-change-review-and-procurement">How freshness contracts change review and procurement</h2>
+<p>Freshness contracts change how an assistant is reviewed. A conventional review asks whether answers were correct. A freshness review asks whether answers were correct for the time at which they were given. It requires a sample of answers to be replayed against the source state at the moment of the answer, not against a current dashboard. Where the contract was followed, the reviewer can see the as-of boundary, the tolerance group and the behaviour applied. Where it was not, the gap is visible as a missing field rather than a vague complaint.</p>
+<p>Procurement conversations benefit from the same discipline. A buyer can ask how a platform represents as-of time, whether it supports different tolerance groups, and what it does when a source is late. Those questions separate a governed conversational layer from a polished text interface. They also avoid a common mistake: evaluating an assistant only on the quality of its language. Language quality matters, but it does not tell you whether a figure can be defended in a meeting. Ask the platform to answer with a deliberately stale source and observe whether it labels the gap. The response tells you more about operational readiness than any list of supported connectors.</p>
+<p>Start small. Choose one decision group where timing is visibly important, write a one-page contract, and run it for a single review cycle. Collect the answers where the rule was applied and the answers where it was not. The second set is usually more instructive. It shows whether the difficulty sits in the data, the definition or the behaviour of the assistant. A freshness contract is not a document to publish and forget. It is a working agreement between the people who own data and the people who make decisions, and it earns its value each time an answer is challenged.</p>
+
+<section class="ar-visual" aria-label="Chart · Illustrative mix"><div class="ar-visual-hd"><span>Chart · Illustrative mix</span><h3>Illustrative composition of a freshness contract pack</h3></div><div class="ar-visual-bd"><p class="ar-visual-note">Illustrative split only — substitute your own measured baseline before reuse.</p><div class="ar-donut-wrap"><div class="ar-donut" style="background:conic-gradient(#0F62FE 0.0% 30.0%, #0043CE 30.0% 55.0%, #8FB0FF 55.0% 80.0%, #C9D9FF 80.0% 100.0%)" role="img" aria-label="Illustrative composition of a freshness contract pack"></div><div class="ar-legend">
+        <div><i style="background:#0F62FE"></i>Source inventory <b>30%</b></div>
+        <div><i style="background:#0043CE"></i>Tolerance rules <b>25%</b></div>
+        <div><i style="background:#8FB0FF"></i>As-of display <b>25%</b></div>
+        <div><i style="background:#C9D9FF"></i>Exception path <b>20%</b></div>
+      </div></div></div></section>
+
+<section class="ar-visual" aria-label="Graph · Illustrative trend"><div class="ar-visual-hd"><span>Graph · Illustrative trend</span><h3>Illustrative share of AI answers carrying a visible as-of boundary, 2023 to 2026</h3></div><div class="ar-visual-bd"><p class="ar-visual-note">Illustrative pattern showing how evidence quality matures; not a measured result.</p><div class="ar-trend"><svg viewBox="0 0 600 220" role="img" aria-label="Illustrative share of AI answers carrying a visible as-of boundary, 2023 to 2026"><line x1="40" y1="50" x2="580" y2="50" stroke="var(--border, #DFE5F5)"/><line x1="40" y1="115" x2="580" y2="115" stroke="var(--border, #DFE5F5)"/><line x1="40" y1="180" x2="580" y2="180" stroke="var(--border, #DFE5F5)"/><polyline points="50,146 217,119 383,86 550,50" fill="none" stroke="var(--accent, #0F62FE)" stroke-width="3" stroke-linecap="round" stroke-linejoin="round"/><circle cx="50" cy="146" r="4" fill="var(--accent, #0F62FE)"/><circle cx="217" cy="119" r="4" fill="var(--accent, #0F62FE)"/><circle cx="383" cy="86" r="4" fill="var(--accent, #0F62FE)"/><circle cx="550" cy="50" r="4" fill="var(--accent, #0F62FE)"/><text x="50" y="205" text-anchor="middle" font-size="11" fill="var(--text-3, #8B94A8)">2023</text><text x="217" y="205" text-anchor="middle" font-size="11" fill="var(--text-3, #8B94A8)">2024</text><text x="383" y="205" text-anchor="middle" font-size="11" fill="var(--text-3, #8B94A8)">2025</text><text x="550" y="205" text-anchor="middle" font-size="11" fill="var(--text-3, #8B94A8)">2026</text><text x="50" y="134" text-anchor="middle" font-size="11" font-weight="700" fill="var(--accent-strong, #0043CE)">18</text><text x="217" y="107" text-anchor="middle" font-size="11" font-weight="700" fill="var(--accent-strong, #0043CE)">32</text><text x="383" y="74" text-anchor="middle" font-size="11" font-weight="700" fill="var(--accent-strong, #0043CE)">49</text><text x="550" y="38" text-anchor="middle" font-size="11" font-weight="700" fill="var(--accent-strong, #0043CE)">68</text></svg></div></div></section>
+
+<section class="ar-visual" aria-label="Process chart · 90-day rollout"><div class="ar-visual-hd"><span>Process chart · 90-day rollout</span><h3>Three stages for putting a freshness contract to work</h3></div><div class="ar-visual-bd"><div class="ar-roadmap">
+      <div class="ar-phase"><b>Week one</b><h4>Map sources</h4><p>List the sources behind one decision group and record their real refresh behaviour.</p></div>
+      <div class="ar-phase"><b>Weeks two and three</b><h4>Agree rules</h4><p>Set the tolerance, the visible as-of form and the behaviour when a source is late.</p></div>
+      <div class="ar-phase"><b>First review cycle</b><h4>Test and extend</h4><p>Sample answers against source state at answer time, then move to the next decision group.</p></div>
+    </div></div></section>
+
+<div class="ar-lead-inline"><span class="ar-lead-label">From reading to doing</span><h3>Want this applied to your own data and delivery model?</h3><p>Fixed scope, two weeks, and your team owns the result after we leave.</p><a class="ar-btn" href="/contact">Book a scoping call</a><a class="ar-link-inline" href="/readiness">Or check your AI readiness →</a></div>
+
+<section class="ar-faq" id="frequently-asked-questions"><h2>Frequently asked questions</h2>
+<div class="faq-item"><button class="faq-question" aria-expanded="false"><span class="faq-question-text"><span class="faq-number">1</span><span>What is an as-of boundary?</span></span></button><div class="faq-answer" role="region"><div class="faq-answer-inner">It is the point in time that the data behind an answer reflects. It is not the time the question was asked and not the time the page was drawn. Showing it beside the figure lets a user judge whether the answer fits the decision. The full technical detail should be stored so a reviewer can reconstruct the answer later.</div></div></div>
+<div class="faq-item"><button class="faq-question" aria-expanded="false"><span class="faq-question-text"><span class="faq-number">2</span><span>Why not use one freshness rule for every source?</span></span></button><div class="faq-answer" role="region"><div class="faq-answer-inner">Because different decisions tolerate different delays. A weekly figure can be entirely adequate for planning and wholly unsuitable for a customer commitment. A single system-level rule will either be too strict for some users or too loose for others. Write the rule against the decision group and let the same source serve several groups with different behaviour.</div></div></div>
+<div class="faq-item"><button class="faq-question" aria-expanded="false"><span class="faq-question-text"><span class="faq-number">3</span><span>What should the assistant do when data is late?</span></span></button><div class="faq-answer" role="region"><div class="faq-answer-inner">Follow the behaviour agreed in advance for that decision group. Usually that means labelling the gap, offering the last good value with its as-of boundary, or declining and pointing to an alternative. The response should be consistent and specific, naming the source and the last successful refresh so the user can decide whether to proceed or wait.</div></div></div>
+<div class="faq-item"><button class="faq-question" aria-expanded="false"><span class="faq-question-text"><span class="faq-number">4</span><span>Does a freshness contract require new technology?</span></span></button><div class="faq-answer" role="region"><div class="faq-answer-inner">Not necessarily. Most of the work is an agreement about sources, decision groups and behaviour, recorded where both business and technical teams can see it. The platform must be able to expose refresh metadata and apply the rule consistently. If it cannot, that is a useful finding during evaluation rather than a reason to skip the contract.</div></div></div>
+<div class="faq-item"><button class="faq-question" aria-expanded="false"><span class="faq-question-text"><span class="faq-number">5</span><span>How often should the contract be reviewed?</span></span></button><div class="faq-answer" role="region"><div class="faq-answer-inner">At least once each review cycle, and whenever a source changes. A migration or a new upstream feed can alter normal refresh variance, making a once-sensible threshold noisy or permissive. Keep the review short: sample answers, check whether the as-of boundary and behaviour were present, and record the exceptions. The exceptions are the agenda for the next cycle.</div></div></div>
+</section>
+
+<section class="ar-lead-end"><h3>Three ways to move forward</h3><div class="ar-paths">
+<a class="ar-path" href="/readiness"><span class="ar-path-num">01 / SELF-SERVE</span><h4>Measure your readiness</h4><p>A 24-question self-assessment across six dimensions. No sign-up required to see your result.</p><span class="ar-path-go">Start the assessment →</span></a>
+<a class="ar-path" href="/proof"><span class="ar-path-num">02 / EVIDENCE</span><h4>See what you receive</h4><p>Deliverables, handover and systems already live, so you can judge fit before a call.</p><span class="ar-path-go">Explore deliverables →</span></a>
+<a class="ar-path" href="/contact"><span class="ar-path-num">03 / TALK</span><h4>Discuss your use case</h4><p>Tell us the decision you want to speed up. We will scope a two-week pilot around it.</p><span class="ar-path-go">Get in touch →</span></a>
+</div></section>
+
+<section class="ar-related" id="related-articles"><h3>Related reading</h3><div class="ar-related-grid">
+<a href="/blog/articles/2025-in-review-enterprise-ai-pilot-to-production"><img src="/assets/blog/social/en/2025-in-review-enterprise-ai-pilot-to-production.jpg?v=20261207.01" alt="2025 in Review: The Year Enterprise AI Went from Pilot" loading="lazy"><span>2025 in Review: The Year Enterprise AI Went from Pilot</span></a>
+<a href="/blog/articles/2025-year-review-enterprise-ai-transformation"><img src="/assets/blog/social/en/2025-year-review-enterprise-ai-transformation.jpg?v=20261207.01" alt="2025 Year in Review: Enterprise AI Transformation" loading="lazy"><span>2025 Year in Review: Enterprise AI Transformation</span></a>
+<a href="/blog/articles/2026-ai-budget-planning-enterprise-guide-nov2025"><img src="/assets/blog/social/en/2026-ai-budget-planning-enterprise-guide-nov2025.jpg?v=20261207.01" alt="2026 AI Budget Planning: Enterprise Guide" loading="lazy"><span>2026 AI Budget Planning: Enterprise Guide</span></a>
+</div></section>
+
+      </article>
+    </div>
+  </div>
+</main>
+
+
+<footer class="footer" role="contentinfo">
+    <div class="container">
+      <div class="footer-grid">
+        <div class="footer-brand">
+          <a href="/" class="logo" aria-label="Beehive Strategy Home">
+            <img src="/assets/images/beehive-logo-white.png" alt="Beehive Strategy Logo" width="144" height="36" loading="lazy">
+          </a>
+          <p>We deploy governed conversational AI inside the messaging tools you already use — fixed scope, two weeks, and your team owns it after we leave.</p>
+          <div class="social">
+            <a href="#" aria-label="LinkedIn" rel="noopener noreferrer" target="_blank"><svg width="18" height="18" viewBox="0 0 24 24" fill="currentColor"><path d="M20.447 20.452h-3.554v-5.569c0-1.328-.027-3.037-1.852-3.037-1.853 0-2.136 1.445-2.136 2.939v5.667H9.351V9h3.414v1.561h.046c.477-.9 1.637-1.85 3.37-1.85 3.601 0 4.267 2.37 4.267 5.455v6.286zM5.337 7.433a2.062 2.062 0 0 1-2.063-2.065 2.064 2.064 0 1 1 2.063 2.065zm1.782 13.019H3.555V9h3.564v11.452zM22.225 0H1.771C.792 0 0 .774 0 1.729v20.542C0 23.227.792 24 1.771 24h20.451C23.2 24 24 23.227 24 22.271V1.729C24 .774 23.2 0 22.222 0h.003z"/></svg></a>
+            <a href="/cdn-cgi/l/email-protection#432220202c362d37032126262b2a3526303731223726243a6d202c2e" aria-label="Email"><svg width="18" height="18" viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="2"><path d="M4 4h16c1.1 0 2 .9 2 2v12c0 1.1-.9 2-2 2H4c-1.1 0-2-.9-2-2V6c0-1.1.9-2 2-2z"/><polyline points="22,6 12,13 2,6"/></svg></a>
+          </div>
+        </div>
+        <div class="footer-col">
+          <h4>What we do</h4>
+          <ul>
+            <li><a href="/what-we-do">What we do</a></li>
+            <li><a href="/training">Training</a></li>
+            <li><a href="/services">All services</a></li>
+            <li><a href="/conversational-ai">Conversational AI</a></li>
+            <li><a href="/aifde">Forward Deployed Engineering</a></li>
+            <li><a href="/agentic-tools">Agentic Tools</a></li>
+          </ul>
+        </div>
+        <div class="footer-col">
+          <h4>Our work</h4>
+          <ul>
+            <li><a href="/proof">What you receive</a></li>
+            <li><a href="/case-studies">Delivery in practice</a></li>
+            <li><a href="/industries">Industries</a></li>
+            <li><a href="/how-we-work">How we work</a></li>
+            <li><a href="/blog">Insights</a></li>
+          </ul>
+        </div>
+        <div class="footer-col">
+          <h4>Company</h4>
+          <ul>
+            <li><a href="/about">About us</a></li>
+            <li><a href="/partners">Partners</a></li>
+            <li><a href="/credentials">Credentials</a></li>
+            <li><a href="/security">Security</a></li>
+            <li><a href="/contact">Contact</a></li>
+          </ul>
+        </div>
+      </div>
+      <div class="footer-bottom">
+        <p>&copy; 2026 Beehive Strategy Limited All rights reserved.</p>
+        <div class="legal">
+          <a href="/privacy">Privacy Policy</a>
+          <a href="/terms">Terms of Service</a>
+          <a href="/cookies">Cookie Policy</a>
+        </div>
+      </div>
+    </div>
+  </footer>
+
+
+<div class="toast" id="toast"></div>
+<script>window.__ARTICLE_TITLE__ = "Measuring AI ROI: A Comprehensive Framework for Enterprise Investments in 2026";</script>
+<script src="/js/article.js?v=20261120.03"></script>
+    <script src="/js/article-anim.js?v=20261120.03" defer></script>
+<script type="application/ld+json">{"@context": "https://schema.org", "@graph": [{"@context": "https://schema.org", "@type": "Article", "headline": "Measuring AI ROI: A Comprehensive Framework for Enterprise", "datePublished": "2026-04-25", "author": {"@type": "Organization", "name": "Beehive Strategy"}, "publisher": {"@type": "Organization", "name": "Beehive Strategy"}, "mainEntityOfPage": "https://www.beehivestrategy.com/blog/articles/ai-roi-measurement-framework-enterprise-2026"}, {"@context": "https://schema.org", "@type": "HowTo", "name": "Measuring AI ROI: A Comprehensive Framework for Enterprise", "step": [{"@type": "HowToStep", "name": "The Strategic Context for Enterprise AI"}, {"@type": "HowToStep", "name": "What Does AI ROI Actually Look Like in 2026?"}, {"@type": "HowToStep", "name": "Framework for Strategic Decision-Making"}, {"@type": "HowToStep", "name": "Organizational Change and Capability Buildi…"}, {"@type": "HowToStep", "name": "Measuring Strategic Impact"}]}]}</script>
+<script src="/js/article-layout.js?v=20261207.01"></script>
+</body>
+</html>
