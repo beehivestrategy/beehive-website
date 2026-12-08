@@ -102,6 +102,17 @@ def check(web: pathlib.Path = WEB) -> list[str]:
         if dates_a != dates_b:
             problems.append(f"{served} is out of sync with {indexed} ({len(dates_a)} vs {len(dates_b)} cards)")
 
+    legacy_links = 0
+    for p in web.rglob("*.html"):
+        rel = p.relative_to(web).as_posix()
+        if rel.startswith(("_previews/", "_chrome/", "node_modules/", "templates/", "workbuddy/", "data/", "scripts/", "_batch_pipeline/", "beehive-homepage-draft/", "seo-audit-summary/")):
+            continue
+        s = p.read_text(encoding="utf-8", errors="ignore")
+        legacy_links += len(re.findall(r'href="(/[^\"]+\.html)"', s))
+        legacy_links += len(re.findall(r'href="(/zh-tw/[^\"]*)"', s))
+    if legacy_links:
+        problems.append(f"{legacy_links} internal links still use .html or /zh-tw/ legacy URLs")
+
     sys.path.insert(0, str(web / "scripts"))
     import rebuild_v9  # noqa: E402
 
